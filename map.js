@@ -20,7 +20,7 @@
   let visibleFeatures = featureData.features;
 
   const mapNode = document.getElementById("map");
-  const map = L.map(mapNode, { zoomControl: false }).setView([22.329037,113.981440],11.07);
+  const map = L.map(mapNode, { zoomControl: false }).setView([22.2545,113.9405],11.18);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
   L.control.scale({ position: "bottomleft", imperial: false }).addTo(map);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -41,15 +41,43 @@
       fillColor:colours[feature.properties.photo_subject] || "#d45aab"
     })
   }).addTo(map);
+  // The B05 photo layer is revealed by a village point (藍輋 / 稔園), not at
+  // load: the archive opens on the villages, photographs come second.
+  map.removeLayer(pointGroup);
+
+  function photosOn() { return map.hasLayer(pointGroup); }
+  function showPhotos() {
+    if (!map.hasLayer(pointGroup)) pointGroup.addTo(map);
+    document.body.classList.add("photos-on");
+    updateLabels();
+    const box = $("layer-photos");
+    if (box) { box.disabled = false; box.checked = true; }
+  }
+  function hidePhotos() {
+    if (map.hasLayer(pointGroup)) map.removeLayer(pointGroup);
+    document.body.classList.remove("photos-on");
+    if (map.hasLayer(labels)) map.removeLayer(labels);
+    const box = $("layer-photos");
+    if (box && box.checked) box.checked = false;
+    hidePhotoTip();
+  }
+
   const labels = L.layerGroup();
-  for (const feature of featureData.features) {
+  const addLabel = (feature) => {
     const [lng,lat] = feature.geometry.coordinates;
     L.marker([lat,lng], { pane:"archiveLabels", interactive:false,
       icon:L.divIcon({ className:"archive-label", html:safe(feature.properties.place_name || ""), iconSize:null, iconAnchor:[0,16] })
     }).addTo(labels);
+  };
+  const labelKeys = new Set();
+  for (const feature of featureData.features) {
+    const key = `${feature.properties.place_name}|${feature.geometry.coordinates.join(",")}`;
+    if (labelKeys.has(key)) continue;
+    labelKeys.add(key);
+    addLabel(feature);
   }
   const updateLabels = () => {
-    if (map.getZoom() >= 18) { if (!map.hasLayer(labels)) labels.addTo(map); }
+    if (map.getZoom() >= 18.5) { if (!map.hasLayer(labels)) labels.addTo(map); }
     else if (map.hasLayer(labels)) map.removeLayer(labels);
   };
   map.on("zoomend", updateLabels);
@@ -147,14 +175,19 @@
       // columns (photo no., box, file name, source, film keycode, handler,
       // sorting date, photograph path, …) are deliberately not displayed.
       const FIELDS = [
-        ["photo_subject", "Type"],
-        ["place_name", "Place"],
-        ["photographer", "Photographer"],
-        ["photographer_latitude", "Latitude"],
-        ["photographer_longitude", "Longitude"],
-        ["location_precision", "Precision"],
-        ["location_note", "Note"]
+        ["photo_subject", "類型"],
+        ["place_name", "地點"],
+        ["photographer", "記錄者"],
+        ["photographer_latitude", "緯度"],
+        ["photographer_longitude", "經度"],
+        ["location_precision", "位置精確度"],
+        ["location_note", "地點註記"]
       ];
+      const SUBJECT_ZH = {
+        architecture: "建築", cemetery: "墓葬", "home altar": "家宅神位",
+        landscape: "地景", shrine: "神位", village: "村落"
+      };
+      const subjectZh = (value) => SUBJECT_ZH[value] || value || "未分類";
 
       // Capture dates are combined into a single "Date" row: one value when
       // start and end are the same day, otherwise "start - end".
@@ -173,9 +206,14 @@
       const displayRows = (props) => {
         const rows = [];
         const date = dateText(props);
-        if (date) rows.push(["capture_date", "Date", date]);
+        if (date) rows.push(["capture_date", "拍攝日期", date]);
+        const PRECISION = { "Approximate": "約略", "Village-level": "村落範圍", "Exact": "準確" };
         for (const [key, label] of FIELDS) {
-          if (hasValue(props[key])) rows.push([key, label, props[key]]);
+          if (!hasValue(props[key])) continue;
+          let value = props[key];
+          if (key === "photo_subject") value = subjectZh(value);
+          if (key === "location_precision") value = PRECISION[String(value).trim()] || value;
+          rows.push([key, label, value]);
         }
         return rows;
       };
@@ -482,6 +520,29 @@
 
       const hasValue = (value) => value !== null && value !== undefined && String(value).trim() !== "";
 
+      /* ---------------- photo hover preview ---------------- */
+      const photoTip = $("photo-tip");
+      let photoTipPoint = null;
+      const hidePhotoTip = () => { if (photoTip) { photoTip.hidden = true; photoTipPoint = null; } };
+      const showPhotoTip = (props, x, y) => {
+        if (!photoTip) return;
+        const title = props.place_name || props.file_name || "相片";
+        const date = dateText(props);
+        photoTip.innerHTML = `<img src="photos/${encodeURIComponent(props.file_name || "")}.jpg" alt="${escapeHtml(title)}" />
+          <p class="pt-title">${escapeHtml(title)}</p>
+          <p class="pt-meta">${escapeHtml([date, subjectZh(props.photo_subject)].filter(Boolean).join(" · "))}</p>`;
+        photoTip.hidden = false;
+        photoTipPoint = { x, y };
+        const box = photoTip.getBoundingClientRect();
+        const gap = 16;
+        let left = x + gap;
+        let top = y - box.height / 2;
+        if (left + box.width > window.innerWidth - 12) left = x - box.width - gap;
+        top = Math.max(12, Math.min(top, window.innerHeight - box.height - 12));
+        photoTip.style.left = `${Math.max(12, left)}px`;
+        photoTip.style.top = `${top}px`;
+      };
+
       /* ---------------- hover card ---------------- */
 
       const hovercard = $("hovercard");
@@ -514,21 +575,21 @@
       };
 
       mapEl.addEventListener("pointermove", (event) => {
-        return; // Details are displayed only in the sidebar.
-        if (overWidget(event)) {
+        if (overWidget(event) || !photosOn()) {
           hideHover();
+          hidePhotoTip();
           return;
         }
         if (hoverRaf) return;
         hoverRaf = requestAnimationFrame(() => {
           hoverRaf = 0;
-          const props = pickAt(event.clientX, event.clientY, 6);
-          if (props) showHover(props, event.clientX, event.clientY);
-          else hideHover();
+          const props = pickAt(event.clientX, event.clientY, 8);
+          if (props) showPhotoTip(props, event.clientX, event.clientY);
+          else hidePhotoTip();
         });
       });
 
-      mapEl.addEventListener("pointerleave", hideHover);
+      mapEl.addEventListener("pointerleave", () => { hideHover(); hidePhotoTip(); });
 
       /* ---------------- metadata panel ---------------- */
 
@@ -563,6 +624,7 @@
       const closeMeta = () => {
         meta.hidden = true;
         marker.hidden = true;
+        hidePhotoTip();
         markerLngLat = null;
         state.selected = null;
         document.body.classList.remove("meta-open");
@@ -573,37 +635,71 @@
       const openMeta = (rawProps, lngLat) => {
         const props = publicProps(rawProps);
         const colour = SUBJECT_COLOURS[props.photo_subject] || "#888888";
+        const date = dateText(props);
         const rows = displayRows(props)
+          .filter(([key]) => key !== "place_name")
           .map(([, label, value]) => {
-            const cls = label === "Latitude" || label === "Longitude" ? "num" : "";
+            const cls = label === "緯度" || label === "經度" ? "num" : "";
             return `<div class="row"><dt>${escapeHtml(label)}</dt><dd class="${cls}">${escapeHtml(value)}</dd></div>`;
           })
           .join("");
 
         const photo = hasValue(props.file_name)
-          ? `<figure><img src="photos/${encodeURIComponent(props.file_name)}.jpg" alt="${escapeHtml(props.place_name || props.file_name)}" loading="lazy" /><figcaption>${escapeHtml(props.place_name || "Field photograph")}</figcaption></figure>`
+          ? `<figure><img src="photos/${encodeURIComponent(props.file_name)}.jpg" alt="${escapeHtml(props.place_name || props.file_name)}" loading="lazy" /><figcaption>${escapeHtml(props.place_name || "田野相片")}</figcaption></figure>`
           : "";
 
-        metaTitle.textContent = props.place_name || "Record";
-        // Photo no., box and other working identifiers are intentionally not
-        // shown anywhere in the record panel.
-        metaEyebrow.hidden = true;
-        metaBody.innerHTML = `${photo}
-          <p class="subject"><span class="swatch" style="background:${colour}"></span>${escapeHtml(props.photo_subject || "unclassified")}</p>
-          <dl>${rows}</dl>`;
+        // Every record on the same coordinate, shown as a thumbnail strip —
+        // the same gesture as the village panel's photo grid.
+        const here = lngLat
+          ? featureData.features.filter((f) => f.geometry.coordinates[0] === lngLat[0] && f.geometry.coordinates[1] === lngLat[1])
+          : [];
+        const strip = here.length > 1
+          ? `<h3>同一地點 <small>${here.length} 張</small></h3><div class="ph-grid">${here.map((f) => {
+              const p = f.properties;
+              return `<button class="ph-cell" type="button" data-file="${escapeHtml(p.file_name)}" aria-pressed="${p.file_name === props.file_name}">
+                <img src="photos/${encodeURIComponent(p.file_name)}.jpg" alt="${escapeHtml(p.place_name || p.file_name)}" loading="lazy" />
+                <span>${escapeHtml(p.place_name || p.file_name)}</span></button>`;
+            }).join("")}</div>`
+          : "";
 
-        const img = metaBody.querySelector("img");
+        const village = /^稔園/.test(props.place_name || "") ? "B05B" : "B05A";
+        const villageName = village === "B05B" ? "稔園村" : "藍輋村";
+
+        metaEyebrow.hidden = false;
+        metaEyebrow.textContent = `${props.box_no || "B05"} · 相片記錄`;
+        metaTitle.textContent = props.place_name || "相片記錄";
+        metaBody.innerHTML = `${photo}
+          <p class="subject"><span class="swatch" style="background:${colour}"></span>${escapeHtml(subjectZh(props.photo_subject))}</p>
+          <div class="ph-ident"><span>${escapeHtml(props.file_name || "")}</span>${date ? `<span class="k">${escapeHtml(date)}</span>` : ""}${props.photographer ? `<span class="k">${escapeHtml(props.photographer)}</span>` : ""}</div>
+          <h3>記錄</h3>
+          <dl>${rows}</dl>
+          ${strip}
+          <button class="ctl ph-village-link" type="button">所屬村落：${escapeHtml(villageName)} →</button>
+          <p class="vp-note">相片點為拍攝位置推估（${escapeHtml(props.location_precision || "未標明")}），不代表村界。地點註記為調查者整理，引用前請核對原稿。</p>`;
+
+        const img = metaBody.querySelector("figure img");
         if (img) {
           img.addEventListener("error", () => {
             const note = document.createElement("p");
-            note.textContent = "Photograph unavailable. Check photos/ and filename case.";
+            note.textContent = "相片檔案未能載入（photos/ 內檔名或大小寫不符）。";
             img.replaceWith(note);
-            console.warn("Photograph failed:", img.src);
           });
         }
 
+        metaBody.querySelectorAll(".ph-cell").forEach((button) => {
+          button.addEventListener("click", () => {
+            const f = featureData.features.find((x) => x.properties.file_name === button.dataset.file);
+            if (f) selectFeature(f, false);
+          });
+        });
+        metaBody.querySelector(".ph-village-link")?.addEventListener("click", () => {
+          window.T03Villages?.openById?.(village);
+        });
+
         meta.hidden = false;
         document.body.classList.add("meta-open");
+        window.T03Villages?.close?.();
+        window.T03Notes?.close?.();
         state.selected = props.file_name;
         metaBody.scrollTop = 0;
 
@@ -617,7 +713,11 @@
       map.on("dragend", () => { movedAt=Date.now(); hideHover(); });
       mapEl.addEventListener("click", (event) => {
         if (Date.now()-movedAt < 200) return;
+        // A village pin click is handled by village-layer.js; do not also
+        // select a photograph that happens to sit under the pin.
+        if (Date.now() - (window.__t03PinClick || 0) < 500) return;
         if (overWidget(event)) return;
+        if (!photosOn()) return;
         const rect=mapNode.getBoundingClientRect();
         const hit=mapEl.pickAt([event.clientX-rect.left,event.clientY-rect.top],{radius:10});
         if (hit) selectFeature(hit.object, false);
@@ -698,21 +798,11 @@
       const resultButtons=new Map();
       function selectFeature(feature,centre=true) {
         selectedFeature=feature;
+        if (window.T03PhotoLayer) window.T03PhotoLayer.show();
         const coords=feature.geometry.coordinates;
         openMeta(feature.properties,coords);
         for(const [f,b] of resultButtons) b.setAttribute("aria-pressed",String(f===feature));
         if(centre) map.setView([coords[1],coords[0]],Math.max(18,map.getZoom()),{animate:!matchMedia("(prefers-reduced-motion: reduce)").matches});
-        const same=visibleFeatures.filter(f=>f.geometry.coordinates[0]===coords[0] && f.geometry.coordinates[1]===coords[1]);
-        if(same.length>1) {
-          const chooser=document.createElement("div");
-          const label=document.createElement("p");label.textContent=`${same.length} photographs at this location — choose a record:`;chooser.append(label);
-          for(const f of same) {
-            const b=document.createElement("button");b.type="button";b.className="result-button";
-            b.textContent=`${f.properties.file_name} · ${text(f.properties.place_name)}`;
-            b.setAttribute("aria-pressed",String(f===feature)); b.addEventListener("click",()=>selectFeature(f,false)); chooser.append(b);
-          }
-          metaBody.prepend(chooser);
-        }
         hideHover();
       }
       function applySearch() {
@@ -722,20 +812,24 @@
         if(selectedFeature && !visibleFeatures.includes(selectedFeature)) closeMeta();
         pointGroup.clearLayers(); pointGroup.addData({type:"FeatureCollection",features:visibleFeatures});
         labels.clearLayers();
+        const seenLabels = new Set();
         for(const f of visibleFeatures) {
-          const [lng,lat]=f.geometry.coordinates;
-          L.marker([lat,lng],{pane:"archiveLabels",interactive:false,icon:L.divIcon({className:"archive-label",html:safe(f.properties.place_name||""),iconSize:null,iconAnchor:[0,16]})}).addTo(labels);
+          const key = `${f.properties.place_name}|${f.geometry.coordinates.join(",")}`;
+          if (seenLabels.has(key)) continue;
+          seenLabels.add(key);
+          addLabel(f);
         }
         updateLabels(); hideHover(); resultButtons.clear();
         $("search-results").replaceChildren();
-        $("result-count").textContent=matched.length?`${matched.length} of ${entries.length} photographs`:"No results found";
+        $("result-count").textContent=matched.length?`${matched.length} / ${entries.length} 張相片`:"沒有符合的相片";
         for(const e of matched) {
           const li=document.createElement("li"),b=document.createElement("button"),p=e.feature.properties;
           b.type="button";b.className="result-button";b.setAttribute("aria-pressed",String(e.feature===selectedFeature));
-          b.textContent=`${p.file_name || `Record ${e.index+1}`} · ${text(p.place_name)||"Untitled"}\n${dateText(p)||"Undated"} · ${text(p.photo_subject)||UNKNOWN} · ${e.photographers.join(" / ")}`;
+          b.textContent=`${p.file_name || `記錄 ${e.index+1}`} · ${text(p.place_name)||"未命名"}\n${dateText(p)||"未載日期"} · ${subjectZh(p.photo_subject)} · ${e.photographers.join(" / ")}`;
           b.addEventListener("click",()=>selectFeature(e.feature)); li.append(b);$("search-results").append(li); resultButtons.set(e.feature,b);
         }
         if(selectedFeature) selectFeature(selectedFeature,false);
+        document.dispatchEvent(new CustomEvent("t03:photos-searched"));
       }
       $("search-form").addEventListener("submit",event=>{event.preventDefault();applySearch();});
       for(const id of ["filter-type","filter-village","filter-photographer","date-enabled"]) $(id).addEventListener("change",applySearch);
@@ -771,14 +865,56 @@
       const pointButton=L.control({position:"bottomleft"});
       pointButton.onAdd=() => {
         const button=L.DomUtil.create("button","archive-locate");
-        button.type="button"; button.textContent="View archive points";
-        button.title="Zoom to matching photo locations";
+        button.type="button"; button.textContent="移至相片點";
+        button.title="移至符合的相片位置";
         L.DomEvent.disableClickPropagation(button);
         button.addEventListener("click",() => { if(pointGroup.getBounds().isValid()) map.fitBounds(pointGroup.getBounds(),{padding:[45,45],maxZoom:18}); });
         return button;
       };
       pointButton.addTo(map);
       updateLabels();
+      $("layer-photos")?.addEventListener("change", (event) => {
+        if (event.target.checked) showPhotos();
+        else hidePhotos();
+      });
+
+      window.T03Archive = {
+        closeRecord: closeMeta,
+        openFile(fileName) {
+          const f = featureData.features.find((x) => x.properties.file_name === fileName);
+          if (f) selectFeature(f, false);
+        }
+      };
+
+      window.T03PhotoLayer = {
+        show: showPhotos,
+        hide: hidePhotos,
+        on: photosOn,
+        count(match) {
+          const names = Array.isArray(match) ? match : [match];
+          return featureData.features.filter((f) => names.some((n) => String(f.properties.place_name || "").startsWith(n))).length;
+        },
+        records(match) {
+          const names = Array.isArray(match) ? match : [match];
+          return featureData.features
+            .filter((f) => names.some((n) => String(f.properties.place_name || "").startsWith(n)))
+            .map((f) => f.properties);
+        },
+        focusVillage(match) {
+          const names = Array.isArray(match) ? match : [match];
+          const fs = featureData.features.filter((f) => names.some((n) => String(f.properties.place_name || "").startsWith(n)));
+          if (!fs.length) return;
+          showPhotos();
+          map.fitBounds(L.latLngBounds(fs.map((f) => [f.geometry.coordinates[1], f.geometry.coordinates[0]])), { padding: [70, 70], maxZoom: 18 });
+        },
+        openFile(fileName) {
+          const f = featureData.features.find((x) => x.properties.file_name === fileName);
+          if (!f) return;
+          showPhotos();
+          selectFeature(f, false);
+        }
+      };
+
       window.archiveDiagnostics = () => ({ engine:"Leaflet", points:featureData.features.length,
         imagery:IMAGERY.map(item => ({name:item.label,source:SOURCES[item.id],...desired.get(item.id),loaded:rasters.has(item.id)})) });
 })();
