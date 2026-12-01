@@ -793,6 +793,9 @@
 
   function setView(name) {
     const net = name === "network";
+    document.body.classList.remove("view-people");
+    const pplControls = document.getElementById("ppl-controls");
+    if (pplControls) pplControls.hidden = true;
     document.body.classList.toggle("view-network", net);
     document.body.classList.toggle("view-map", !net);
     for (const b of tabs.querySelectorAll("button")) {
@@ -822,6 +825,7 @@
   }
 
   for (const b of tabs.querySelectorAll("button")) {
+    if (b.dataset.view === "people") continue;
     b.addEventListener("click", () => setView(b.dataset.view));
   }
 

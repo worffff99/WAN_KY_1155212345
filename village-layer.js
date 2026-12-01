@@ -150,6 +150,7 @@
 
   function tipHtml(v) {
     const kws = v.keywords.map((k) => `<span>${esc(k)}</span>`).join("");
+    const houseCount = window.T03Houses?.at?.(v.noteName)?.length || 0;
     const cols = v.collocates.slice(0, 5).map((c) => {
       const pair = c.b ? `${esc(c.a)} × ${esc(c.b)}` : esc(c.a);
       return `<li><span>${pair}</span><i>${c.n ?? ""}</i></li>`;
@@ -163,6 +164,7 @@
       <p class="vt-hist">${esc(v.history)}</p>
       ${kws ? `<div class="vt-kw">${kws}</div>` : ""}
       ${cols ? `<ul class="vt-col">${cols}</ul>` : ""}
+      ${houseCount ? `<p class="vt-house">手繪平面圖 · ${houseCount} 個屋舍編號（點擊村落點後見列表）</p>` : ""}
       ${v.photoVillage ? `<p class="vt-photo-cap">B05 相片調查 · ${recs.length} 張　點擊村落點顯示相片圖層</p>` : preview(v)}
       <p class="vt-foot"><span>${v.photoVillage ? "點擊顯示相片圖層與記錄" : "點擊查看村落資料與詞語網絡"}</span><span>${esc(v.textRef.split("（")[0])}</span></p>`;
   }
@@ -311,10 +313,14 @@
         <h3>Collocates <small>T03 網絡次數</small></h3>
         <ul class="vp-col">${cols || "<li><em>—</em></li>"}</ul>
 
+        ${window.T03People?.panelBlock?.(v.noteName) || ""}
+
         <h3>詞語共現預覽</h3>
         ${preview(v, 318, 190)}
         ${v.graph ? `<button class="ctl vp-open-net" type="button">打開全村詞語網絡 →</button>` : ""}
         ${v.noteName ? `<button class="ctl vp-open-notes" type="button">閱讀田野筆記原文 →</button>` : ""}
+
+        ${window.T03Houses?.panelHtml?.(v.noteName) || ""}
 
         <h3>底本與座標</h3>
         <dl class="vp-meta">

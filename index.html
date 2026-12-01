@@ -939,6 +939,7 @@ mark { background: #f8dfa3; color: #392e24; padding: 0 .05em; }
     linear-gradient(90deg, rgba(120,105,80,.07) 1px, transparent 1px);
   background-size: 100% 32px, 128px 100%;
 }
+#intro.scene:after { opacity: 0; transition: opacity .8s ease; }
 #intro:after {
   content: "T03"; position: absolute; right: -1.5vw; bottom: -7vw; font-family: var(--type-title);
   font-size: 30vw; line-height: 1; color: rgba(155,70,46,.055); pointer-events: none;
@@ -976,6 +977,71 @@ mark { background: #f8dfa3; color: #392e24; padding: 0 .05em; }
 }
 #intro-skip:hover { background: var(--seal); color: #fdf6e9; }
 body.intro-on { overflow: hidden; }
+
+/* ---------------- opening rewind: 2026 → 1992 ---------------- */
+.intro-inner { transition: opacity .8s ease, transform .8s ease, filter .8s ease; }
+.intro-inner.out { opacity: 0; transform: translateY(-14px); filter: blur(2px); pointer-events: none; }
+
+#rewind { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+#rewind.on { opacity: 1; }
+#rewind[hidden] { display: none; }
+#rw-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rw-contours path { fill: none; stroke: #141a2c; stroke-opacity: .16; stroke-width: 1; }
+.rw-contours path.major { stroke-opacity: .26; stroke-width: 1.2; }
+.rw-water { fill: #dfe7e2; }
+.rw-coast { fill: none; stroke: #141a2c; stroke-opacity: .22; stroke-width: 1.1; }
+.rw-airport path { fill: #f4efe2; stroke: #141a2c; stroke-opacity: .3; stroke-width: 1; }
+.rw-roads path { fill: none; stroke: #141a2c; stroke-opacity: .4; stroke-width: 1.4; }
+.rw-roads path.thin { stroke-opacity: .26; stroke-width: .9; stroke-dasharray: 3 4; }
+.rw-roads path.river { stroke: #6f8f93; stroke-opacity: .5; stroke-width: 1.6; stroke-linecap: round; }
+.rw-roads path.river.thin { stroke-opacity: .34; stroke-width: 1; }
+.rw-blocks rect { fill: #141a2c; fill-opacity: .34; }
+.rw-fields rect { fill: #c3b184; fill-opacity: .13; stroke: #8b7a4c; stroke-opacity: .36; stroke-width: .7; }
+.rw-villages g { opacity: 0; }
+.rw-villages circle { fill: #9b462e; }
+.rw-villages circle.halo { fill: none; stroke: #9b462e; stroke-opacity: .5; }
+.rw-villages path.lead { fill: none; stroke: #9b462e; stroke-opacity: .3; stroke-width: .8; }
+.rw-villages text { font-family: var(--type-ui); font-size: 13px; letter-spacing: .08em; fill: #2a1c12; paint-order: stroke; stroke: #f4efe2; stroke-width: 4px; }
+.rw-villages text.en { font-size: 8px; letter-spacing: .18em; fill: #7c6a52; }
+
+.rw-hud { position: absolute; left: clamp(24px, 5vw, 72px); bottom: clamp(72px, 12vh, 120px); }
+.rw-kicker { margin: 0 0 10px; font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: #8a6a55; }
+.rw-year { display: flex; align-items: baseline; gap: 6px; color: #141a2c; }
+.rw-year b {
+  font-family: var(--type-title); font-size: clamp(46px, 7vw, 92px); line-height: .9;
+  letter-spacing: .04em; font-variant-numeric: tabular-nums;
+}
+.rw-year span { font-size: 13px; letter-spacing: .2em; color: #6d5f4c; }
+.rw-caption { margin: 10px 0 0; font-family: "Songti TC", "Noto Serif TC", serif; font-size: 14px; letter-spacing: .06em; color: #3d3428; }
+.rw-track { position: relative; width: min(420px, 46vw); height: 1px; margin: 26px 0 0; background: #cbc1a8; }
+.rw-track i { position: absolute; left: 0; top: 0; height: 1px; width: 0; background: var(--seal); }
+.rw-track span { position: absolute; top: 7px; font-size: 8px; letter-spacing: .1em; color: #8a7a63; transform: translateX(-50%); }
+.rw-track span:first-of-type { transform: none; }
+.rw-track span:last-of-type { transform: translateX(-100%); }
+.rw-load { margin: 20px 0 0; font-size: 8.5px; letter-spacing: .14em; color: #8a6a55; }
+.rw-load.ready { color: #19614e; }
+.rw-foot {
+  position: absolute; left: clamp(24px, 5vw, 72px); right: clamp(24px, 5vw, 72px); bottom: 26px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: 12px; border-top: 1px solid #d8cfb9; font-size: 9px; letter-spacing: .16em; color: #7c6a52;
+}
+#rw-skip {
+  appearance: none; cursor: pointer; padding: 8px 16px; border: 1px solid var(--seal);
+  background: transparent; color: var(--seal); font: 11px/1 var(--type-ui); letter-spacing: .14em;
+  transition: background .2s ease, color .2s ease;
+}
+#rw-skip:hover { background: var(--seal); color: #fdf6e9; }
+#rw-skip.enter { background: var(--seal); color: #fdf6e9; }
+
+@media (max-width: 700px) {
+  /* portrait screens crop the sheet to the valley, so the panel of numbers moves
+     up into the empty top of the drawing rather than sitting on the villages */
+  .rw-hud { top: clamp(20px, 5vh, 48px); bottom: auto; }
+  .rw-year b { font-size: clamp(40px, 15vw, 62px); }
+  .rw-track { width: 78vw; margin-top: 18px; }
+  .rw-caption { font-size: 12px; margin-top: 6px; }
+  .rw-load { margin-top: 12px; }
+}
 
 /* ---------------- sidebar title ---------------- */
 #archive-sidebar .om-caption-title { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.16; }
@@ -1043,6 +1109,7 @@ body.intro-on { overflow: hidden; }
   font-family: "Songti TC", "Noto Serif TC", serif; font-size: 12.5px; line-height: 1.95; white-space: pre-wrap;
 }
 .np-passage mark { background: #f6d79a; color: inherit; }
+.np-passage.current { border-left-color: var(--seal); background: rgba(155,70,46,.05); }
 .np-passage .np-page {
   display: block; margin-bottom: 4px; font-family: var(--type-ui); font-size: 8.5px; letter-spacing: .08em;
   color: var(--seal); border: 0; padding: 0;
@@ -1135,6 +1202,345 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
 .panel-layers h2 { letter-spacing: .04em; }
 </style>
 
+<style id="t03-house-styles">
+/* ---------------- house points: numbered buildings from the sketches ---------------- */
+/* nested under the village layer in the layers panel */
+.house-block { margin-left: 1px; padding-left: 9px; border-left: 1px solid rgba(155,70,46,.28); }
+.house-pin { overflow: visible !important; }
+.hp-hit {
+  position: absolute; left: -8px; top: -8px; width: 17px; height: 17px;
+  border-radius: 50%; background: transparent;
+}
+.hp-dot {
+  position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%; background: #f8f2e2; border: 1.5px solid var(--seal);
+  box-shadow: 0 1px 2px rgba(12,14,38,.35); transition: transform .12s ease, background .12s ease;
+}
+.house-pin.has-text .hp-dot { background: var(--seal); }
+.house-pin.k-shrine .hp-dot { border-radius: 1px; transform: rotate(45deg); }
+.house-pin.k-hall .hp-dot { border-radius: 1px; }
+.house-pin.k-facility .hp-dot { border-style: dashed; }
+.house-pin.hot .hp-dot { transform: scale(2.1); background: var(--seal); }
+.house-pin.k-shrine.hot .hp-dot { transform: rotate(45deg) scale(2.1); }
+.hp-lab {
+  position: absolute; left: 7px; top: -9px; display: none;
+  padding: 0 3px; border: 1px solid rgba(12,14,38,.22); border-radius: 1px;
+  background: rgba(252,249,241,.94); color: #23304a;
+  font: 9.5px/1.35 var(--type-ui); letter-spacing: .02em; white-space: nowrap;
+  text-shadow: 0 0 2px rgba(255,255,255,.9);
+  box-shadow: 0 1px 2px rgba(12,14,38,.14);
+}
+.house-pin.labelled .hp-lab { display: block; }
+.house-pin[data-lab="1"] .hp-lab { left: 0; top: -21px; transform: translateX(-50%); }
+.house-pin[data-lab="2"] .hp-lab { left: 0; top: 8px; transform: translateX(-50%); }
+.house-pin.has-text .hp-lab { border-color: rgba(155,70,46,.55); color: #7d3a25; font-weight: 700; }
+.house-pin.hot .hp-lab { display: block; background: #fff8e8; border-color: var(--seal); }
+
+/* ---------------- hover card ---------------- */
+#house-tip {
+  position: fixed; z-index: 72; width: 306px; max-height: 78vh; overflow: hidden;
+  padding: 9px 10px 7px; border: 1px solid var(--line); border-radius: 2px;
+  background: rgba(250,247,238,.97);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05); backdrop-filter: blur(10px) saturate(1.05);
+  box-shadow: 0 12px 30px rgba(12,14,38,.2);
+  color: var(--ink); font-size: 10.5px; line-height: 1.45; pointer-events: none;
+}
+#house-tip[hidden] { display: none; }
+.ht-head { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 5px; padding-bottom: 5px; border-bottom: 1px solid var(--line-soft); }
+.ht-code {
+  flex: none; min-width: 20px; padding: 2px 5px; background: var(--seal); color: #fdf6e9;
+  font: 700 11px/1.1 var(--type-ui); text-align: center; letter-spacing: .04em;
+}
+.ht-head h4 { margin: 0; font-family: var(--type-title); font-size: 13px; font-weight: 700; line-height: 1.25; }
+.ht-head p { margin: 2px 0 0; font-size: 8.5px; letter-spacing: .04em; color: var(--ink-soft); }
+.ht-who { margin: 0 0 6px; padding: 2px 6px; border-left: 2px solid var(--seal); background: rgba(155,70,46,.06); font-size: 10px; }
+.ht-hits { list-style: none; margin: 0 0 5px; padding: 0; }
+.ht-hit { padding: 0 0 5px; margin: 0 0 5px; border-bottom: 1px dotted var(--line-soft); }
+.ht-hit:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
+.ht-page { display: block; margin-bottom: 1px; font-size: 8px; letter-spacing: .05em; color: var(--ink-soft); }
+.ht-tag { margin-left: 4px; padding: 0 3px; border: 1px solid rgba(155,70,46,.4); color: #7d3a25; font-style: normal; font-size: 7.5px; }
+.ht-hit p { margin: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ht-empty { margin: 0 0 6px; color: var(--ink-soft); font-size: 9.5px; }
+.ht-foot { margin: 0; padding-top: 4px; border-top: 1px solid var(--line-soft); font-size: 8.5px; letter-spacing: .04em; color: var(--ink-soft); }
+
+/* village hover card line */
+.vt-house { margin: 0 0 6px; font-size: 8.5px; letter-spacing: .03em; color: var(--seal); }
+
+/* ---------------- panel block ---------------- */
+.vp-house-list { list-style: none; margin: 0 0 6px; padding: 0; }
+.vp-house-row {
+  display: flex; align-items: baseline; gap: 7px; width: 100%; padding: 3px 4px;
+  border: 0; border-bottom: 1px dotted var(--line-soft); background: none;
+  color: var(--ink); font: 10px/1.4 var(--type-ui); text-align: left; cursor: pointer;
+}
+.vp-house-row b { flex: none; min-width: 17px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.vp-house-row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vp-house-row i { flex: none; font-style: normal; font-size: 8px; color: var(--ink-soft); }
+.vp-house-row.has-text b { color: #7d3a25; font-weight: 700; }
+.vp-house-row.has-text span { color: #5d2b1b; }
+.vp-house-row:hover { background: rgba(155,70,46,.07); }
+.vp-house-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 0 0 5px; }
+.vp-house-chip {
+  padding: 2px 0 1px; border: 1px solid rgba(12,14,38,.14); border-radius: 1px;
+  background: rgba(255,255,255,.45); color: var(--ink-soft);
+  font: 9.5px/1.2 var(--type-ui); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.vp-house-chip.has-text { border-color: rgba(155,70,46,.55); background: rgba(155,70,46,.08); color: #7d3a25; font-weight: 700; }
+.vp-house-chip:hover { border-color: var(--seal); background: #fff6e6; }
+.vp-house-chip:focus-visible { outline: 2px solid var(--seal); outline-offset: 1px; }
+.vp-house-note { margin: 0 0 6px; font-size: 9px; line-height: 1.5; color: var(--ink-soft); }
+.vp-house-line { display: flex; align-items: stretch; gap: 3px; border-bottom: 1px dotted var(--line-soft); }
+.vp-house-line .vp-house-row { flex: 1; border-bottom: 0; }
+.vp-house-src {
+  flex: none; width: 22px; padding: 0; border: 1px solid rgba(12,14,38,.12); border-radius: 1px;
+  background: rgba(255,255,255,.4); color: var(--ink-soft); font: 8.5px var(--type-ui); cursor: pointer;
+}
+.vp-house-src:hover { border-color: var(--seal); color: var(--seal); background: #fff6e6; }
+.vp-house-chip.has-person { border-bottom: 2px solid rgba(155,70,46,.6); }
+
+@media (max-width: 700px) {
+  #house-tip { width: min(268px, 74vw); }
+  .vp-house-grid { grid-template-columns: repeat(6, 1fr); }
+}
+</style>
+
+<style id="t03-people-styles">
+/* ---------------- people view ---------------- */
+#people-view { position: fixed; inset: 0 0 0 var(--sidebar-width); z-index: 30; display: none; background: #0d2a24; }
+body.view-people #people-view { display: block; }
+body.view-people #map { display: none; }
+body.view-people .controls,
+body.view-people .om-credit,
+body.view-people #marker { display: none !important; }
+
+.ppl-board {
+  position: absolute; inset: 0 calc(var(--net-reader-w) + 34px) 0 0; overflow: hidden;
+  background: radial-gradient(ellipse at 46% 42%, #1b564a, #0e2c26 88%);
+}
+.ppl-board:before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, #eedaa366 0.7px, transparent 1px); background-size: 22px 22px; opacity: .3;
+}
+.ppl-toolbar { position: absolute; left: 18px; top: 15px; right: 18px; z-index: 3; display: flex; align-items: flex-start; gap: 14px; pointer-events: none; }
+.ppl-toolbar b { display: block; font-family: var(--type-title); font-size: 15px; letter-spacing: .07em; color: #f7ecc9; }
+.ppl-toolbar small { display: block; margin-top: 3px; font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: #9fc0ad; }
+#ppl-stats { margin-left: auto; max-width: 56%; padding: 5px 8px; border: 1px solid rgba(200,225,200,.2); background: rgba(6,28,24,.55); color: #d5e6d0; font-size: 9.5px; line-height: 1.4; text-align: right; }
+.ppl-figure { position: absolute; inset: 44px 10px 34px; display: flex; align-items: center; justify-content: center; }
+.ppl-figure svg { display: block; width: 100%; height: 100%; max-height: 100%; }
+.ppl-caption { position: absolute; left: 18px; bottom: 12px; margin: 0; max-width: 46%; font-size: 8.5px; letter-spacing: .05em; color: #9fc0ad; }
+.ppl-legend { position: absolute; right: 16px; bottom: 12px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; max-width: 52%; font-size: 8.5px; color: #c9dcc6; }
+.ppl-legend span { display: flex; align-items: center; gap: 4px; }
+.ppl-legend i { display: block; width: 14px; height: 0; border-top: 2px solid #e8b48f; }
+.ppl-legend i.l-topic { border-top-style: dotted; border-top-color: #a8c8b4; }
+.ppl-legend i.l-kin { border-top: 1px dashed #d8b46a; }
+.ppl-legend i.l-cross { border-top: 1.5px solid #e8b48f; border-radius: 8px 8px 0 0; height: 5px; border-bottom: 0; }
+
+/* graph typography: cream on the dark board */
+.ppl-figure .pp-node circle { transition: r .12s ease, stroke-width .12s ease; }
+.ppl-figure .pp-node { cursor: pointer; outline: none; }
+.ppl-figure .pp-node:hover circle, .ppl-figure .pp-node:focus circle { stroke: #fff3c4; stroke-width: 2.6; }
+.ppl-figure .pp-node-name { font: 11px var(--type-ui); font-weight: 700; fill: #fff1cb; paint-order: stroke; stroke: #12352d; stroke-width: 3px; stroke-linejoin: round; }
+.ppl-figure .pp-node-name.kin { fill: #f0d79b; }
+.ppl-figure .pp-node-name.ext { fill: #d9d2c2; }
+.ppl-figure .pp-topic { font: 8.5px var(--type-ui); fill: #bcd3bf; paint-order: stroke; stroke: #12352d; stroke-width: 2.6px; }
+.ppl-figure .pp-centre-in { font: 12px var(--type-title); font-weight: 700; fill: #fdf6e9; }
+.ppl-figure .pp-centre-name { font: 14px var(--type-title); font-weight: 700; fill: #fff3c4; paint-order: stroke; stroke: #12352d; stroke-width: 3px; }
+.ppl-figure .pp-centre-role { font: 8.5px var(--type-ui); fill: #a9c8b6; }
+.ppl-figure .pp-centre-kin { font: 8px var(--type-ui); fill: #d8b46a; }
+
+/* compact figure inside the village panel */
+.pp-figure { margin: 4px 0 0; border: 1px solid rgba(12,14,38,.2); background: #faf5e7; }
+.pp-figure .pp-svg { display: block; width: 100%; height: auto; }
+.pp-figure .pp-node { cursor: pointer; outline: none; }
+.pp-figure .pp-node:hover circle, .pp-figure .pp-node:focus circle { stroke: #9b462e; stroke-width: 2.2; }
+.pp-figure .pp-node-name { font: 9px var(--type-ui); font-weight: 700; fill: #241a10; paint-order: stroke; stroke: #faf5e7; stroke-width: 3px; stroke-linejoin: round; }
+.pp-figure .pp-node-name.kin { fill: #7a5a1e; }
+.pp-figure .pp-node-name.ext { fill: #6c6459; }
+.pp-figure .pp-centre-in { font: 10px var(--type-title); font-weight: 700; fill: #fdf6e9; }
+.pp-figure .pp-centre-name { font: 11px var(--type-title); font-weight: 700; fill: #2a1c12; paint-order: stroke; stroke: #faf5e7; stroke-width: 3px; }
+.pp-figure .pp-centre-role { font: 7.5px var(--type-ui); fill: #6d5f4c; }
+.pp-figure .pp-centre-kin { font: 7.5px var(--type-ui); fill: #8a6a2a; }
+
+.pp-intro { margin: 0 0 7px; font-size: 9.5px; line-height: 1.55; color: var(--ink-soft); }
+.pp-intro b { color: #7d3a25; }
+.pp-load { display: flex; justify-content: space-between; gap: 8px; margin: 4px 0 5px; font-size: 8.5px; letter-spacing: .05em; color: var(--ink-soft); }
+.pp-ties { list-style: none; margin: 0 0 6px; padding: 0; }
+.pp-ties li { border-bottom: 1px dotted var(--line-soft); }
+.pp-ties button {
+  display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; width: 100%; padding: 3px 2px;
+  border: 0; background: none; color: var(--ink); font: 9.5px/1.4 var(--type-ui); text-align: left; cursor: pointer;
+}
+.pp-ties button:hover { background: rgba(155,70,46,.07); }
+.pp-ties b { font-weight: 700; }
+.pp-ties span { color: var(--seal); font-variant-numeric: tabular-nums; }
+.pp-ties i { grid-column: 1 / -1; font-style: normal; font-size: 8px; color: var(--ink-soft); }
+.pp-empty { margin: 0 0 6px; font-size: 9px; line-height: 1.55; color: var(--ink-soft); }
+.pp-chips { display: flex; flex-wrap: wrap; gap: 3px; margin: 0 0 7px; }
+.vp-person-chip {
+  padding: 2px 6px; border: 1px solid rgba(12,14,38,.16); background: rgba(255,255,255,.5);
+  color: var(--ink); font: 9.5px var(--type-ui); cursor: pointer;
+}
+.vp-person-chip.on { border-color: var(--seal); background: rgba(155,70,46,.1); color: #7d3a25; font-weight: 700; }
+.vp-person-chip.has-house { border-bottom-width: 2px; }
+.vp-person-chip:hover { border-color: var(--seal); }
+.pp-actions { display: flex; flex-direction: column; gap: 5px; }
+.pp-actions .ctl { width: 100%; font-size: 10px; padding: 5px 7px; }
+.pp-house-note { margin: 6px 0 0; font-size: 8.5px; line-height: 1.5; color: var(--ink-soft); }
+
+/* ---------------- people sidebar ---------------- */
+#ppl-controls { margin-top: 14px; font-size: 12px; }
+#ppl-controls[hidden] { display: none; }
+#ppl-controls label { display: block; margin: 10px 0 5px; }
+#ppl-controls select, #ppl-controls input[type=search] {
+  width: 100%; padding: 7px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 11px;
+}
+.pp-roster { margin: 12px 0 0; max-height: 40vh; overflow-y: auto; border-top: 1px solid var(--line-soft); }
+.pp-group { display: flex; align-items: center; gap: 5px; margin: 9px 0 3px; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.pp-group i { width: 7px; height: 7px; border-radius: 50%; }
+.pp-group span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pp-roster-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 0 6px; width: 100%; padding: 3px 4px;
+  border: 0; border-left: 2px solid transparent; background: none; color: var(--ink);
+  font: 10px/1.4 var(--type-ui); text-align: left; cursor: pointer;
+}
+.pp-roster-row b { font-weight: 400; }
+.pp-roster-row span { color: var(--ink-soft); font-variant-numeric: tabular-nums; font-size: 9px; }
+.pp-roster-row i { grid-column: 1 / -1; font-style: normal; font-size: 8.5px; color: var(--ink-faint); }
+.pp-roster-row:hover { background: rgba(155,70,46,.06); }
+.pp-roster-row.on { border-left-color: var(--seal); background: rgba(155,70,46,.09); }
+.pp-roster-row.on b { font-weight: 700; }
+
+/* ---------------- people reader ---------------- */
+.ppl-reader { overflow-y: auto; overscroll-behavior: contain; padding: 0 0 20px; }
+.ppl-reader .pp-card { padding: 12px 13px 9px; background: #f0ead9; border-bottom: 1px solid #ddd5c0; }
+.pp-eyebrow { margin: 0 0 2px; font-size: 8px; letter-spacing: .14em; color: var(--seal); }
+.ppl-reader h2 { margin: 0 0 2px; font-family: var(--type-title); font-size: 18px; line-height: 1.2; }
+.pp-role { margin: 0 0 5px; font-size: 9.5px; color: #536458; }
+.pp-note { margin: 0 0 6px; font-size: 10px; line-height: 1.55; }
+.pp-formula { margin: 0; padding-top: 5px; border-top: 1px solid #ddd5c0; font-size: 8.5px; letter-spacing: .03em; color: #7a5a3a; }
+.ppl-reader h3 { margin: 12px 13px 5px; font-size: 8.5px; letter-spacing: .16em; text-transform: uppercase; color: #7c6a52; }
+.ppl-reader h3 small { letter-spacing: .05em; text-transform: none; font-size: 8px; }
+.pp-list { list-style: none; margin: 0; padding: 0 13px; }
+.pp-list li { border-bottom: 1px solid #e6dfcb; }
+.pp-list button {
+  display: grid; grid-template-columns: 1fr auto; gap: 1px 6px; width: 100%; padding: 5px 0;
+  border: 0; background: none; color: #175647; font: 10.5px/1.4 var(--type-ui); text-align: left; cursor: pointer;
+}
+.pp-list button:hover { color: #9b462e; }
+.pp-list b { font-weight: 700; }
+.pp-list em { grid-column: 1; font-style: normal; font-size: 8.5px; color: #7c8a7d; }
+.pp-list span { color: var(--seal); font-variant-numeric: tabular-nums; }
+.pp-list i { grid-column: 2; grid-row: 2; font-style: normal; font-size: 8px; text-align: right; color: #7c8a7d; }
+.pp-kin { margin: 6px 13px 0; font-size: 9px; color: #7a5a3a; }
+.pp-places { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 13px; }
+.pp-places span { padding: 1px 5px; border: 1px solid #cfc5ac; background: #fffaf1; font-size: 8.5px; color: #4e5b50; }
+.pp-quote { margin: 0 13px 7px; padding: 6px 8px; border: 1px solid #e6dfcb; border-left: 3px solid #bb8364; background: #fffefa; }
+.pp-quote b { display: block; margin-bottom: 2px; font-size: 7.5px; letter-spacing: .07em; color: var(--seal); }
+.pp-quote blockquote { margin: 0 0 3px; font-family: "Songti TC", "Noto Serif TC", serif; font-size: 10.5px; line-height: 1.7; }
+.pp-quote small { color: #7c8a7d; font-size: 8.5px; }
+.pp-jump { margin-top: 3px; padding: 2px 7px; border: 1px dashed #c9cbbb; background: none; color: #21382e; font: 8.5px var(--type-ui); cursor: pointer; }
+
+@media (max-width: 1180px) { .ppl-legend { display: none; } }
+@media (max-width: 900px) {
+  #people-view { overflow-y: auto; }
+  .ppl-board { position: relative; inset: auto; height: 56dvh; }
+  .ppl-reader { position: relative; right: auto; top: auto; bottom: auto; width: auto; margin: 8px; max-height: none; height: auto; }
+  .ppl-caption { display: none; }
+}
+@media (max-width: 700px) {
+  #people-view { left: 0; top: 48dvh; }
+  .ppl-board { height: 46dvh; }
+  .ppl-toolbar b { font-size: 12px; }
+  #ppl-stats { font-size: 8px; max-width: 52%; }
+  .pp-roster { max-height: none; }
+}
+</style>
+
+<style id="t03-tour-styles">
+/* #tour-start — the restart handle, always in the sidebar under the view tabs */
+#tour-start {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  margin: 12px 0 4px; padding: 9px 12px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .45);
+  font: 11px/1 var(--type-ui); letter-spacing: .06em; color: var(--ink);
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+#tour-start span { font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-faint); }
+#tour-start:hover { border-color: var(--seal); color: var(--seal); background: rgba(255, 255, 255, .8); }
+#tour-start:hover span { color: var(--seal); }
+
+/* the overlay itself */
+#tour { position: fixed; inset: 0; z-index: 250; pointer-events: none; }
+#tour[hidden] { display: none; }
+/* four panels rather than one huge box-shadow: a 9999px shadow gets clipped by
+   Chrome's paint tiling and stops dimming the Leaflet canvas underneath */
+#tour-dim { position: fixed; inset: 0; pointer-events: none; }
+#tour-dim .sh {
+  position: fixed; top: 0; left: 0; width: 0; height: 0;
+  background: rgba(9, 14, 12, .52);
+  transition: left .36s cubic-bezier(.4, 0, .2, 1), top .36s cubic-bezier(.4, 0, .2, 1),
+              width .36s cubic-bezier(.4, 0, .2, 1), height .36s cubic-bezier(.4, 0, .2, 1);
+}
+#tour-ring {
+  position: fixed; border-radius: 10px; pointer-events: none;
+  border: 1px solid rgba(247, 236, 201, .62);
+  box-shadow: 0 0 0 1px rgba(9, 14, 12, .18), 0 6px 24px rgba(9, 14, 12, .18);
+  transition: left .36s cubic-bezier(.4, 0, .2, 1), top .36s cubic-bezier(.4, 0, .2, 1),
+              width .36s cubic-bezier(.4, 0, .2, 1), height .36s cubic-bezier(.4, 0, .2, 1);
+}
+#tour-ring[hidden] { display: none; }
+
+#tour-card {
+  position: fixed; left: 24px; top: 24px; width: min(348px, calc(100vw - 28px));
+  max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 17px 18px 13px; pointer-events: auto;
+  background: var(--paper); color: #1b1610;
+  border: 1px solid rgba(12, 14, 38, .3);
+  box-shadow: 0 20px 44px rgba(8, 12, 10, .34);
+  animation: tourIn .38s cubic-bezier(.2, .7, .3, 1) both;
+}
+#tour.off #tour-card { animation: none; }
+.tour-eyebrow {
+  display: flex; align-items: baseline; gap: 8px; margin: 0 0 9px;
+  font: 8.5px/1 var(--type-ui); letter-spacing: .26em; text-transform: uppercase; color: var(--seal);
+}
+.tour-eyebrow b { margin-left: auto; font-weight: 400; letter-spacing: .12em; color: #8a7a63; }
+#tour-title {
+  margin: 0 0 10px; font-family: "Songti TC", "Noto Serif TC", serif;
+  font-size: 17px; line-height: 1.45; letter-spacing: .04em; color: #191510;
+}
+.tour-body { font: 11.5px/1.9 var(--type-ui); color: #3f362b; overflow-wrap: anywhere; }
+.tour-body b { color: var(--seal); font-weight: 700; }
+
+.tour-actions { display: flex; align-items: center; gap: 7px; margin-top: 15px; }
+.tour-actions button {
+  padding: 8px 11px; cursor: pointer; letter-spacing: .04em;
+  border: 1px solid rgba(12, 14, 38, .42); background: transparent;
+  font: 11px/1 var(--type-ui); color: #1b1610;
+}
+.tour-actions button:hover { background: rgba(12, 14, 38, .06); }
+#tour-next { background: var(--seal); border-color: var(--seal); color: #fdf6e9; }
+#tour-next:hover { background: #833a25; }
+#tour-exit { margin-left: auto; border: 0; padding: 8px 3px; color: #7b6a55; }
+#tour-exit:hover { color: var(--seal); background: transparent; }
+
+#tour-dots { display: flex; gap: 4px; margin: 13px 0 0; }
+#tour-dots button { width: 17px; height: 2px; padding: 0; border: 0; cursor: pointer; background: rgba(12, 14, 38, .16); }
+#tour-dots button[aria-current="true"] { background: var(--seal); }
+
+@keyframes tourFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tourIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 880px) {
+  #tour-card { left: 12px; width: auto; max-width: none; right: 12px; padding: 14px 14px 11px; }
+  #tour-title { font-size: 15px; }
+  .tour-body { font-size: 11px; line-height: 1.8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tour-ring, #tour-card, #tour-dim { transition: none; animation: none; }
+}
+</style>
+
 </head>
 
   <body class="intro-on">
@@ -1147,6 +1553,33 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
     <div class="intro-foot">
       <span>T03 · 東涌谷十村 · 1992</span>
       <button id="intro-skip" type="button">進入檔案 →</button>
+    </div>
+  </div>
+
+  <div id="rewind" hidden aria-hidden="true">
+    <svg id="rw-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <g id="rw-contours" class="rw-contours"></g>
+      <path id="rw-bay" class="rw-water" d="" />
+      <path id="rw-coast" class="rw-coast" d="" />
+      <g id="rw-airport" class="rw-airport"></g>
+      <g id="rw-roads" class="rw-roads"></g>
+      <g id="rw-blocks" class="rw-blocks"></g>
+      <g id="rw-fields" class="rw-fields"></g>
+      <g id="rw-villages" class="rw-villages"></g>
+    </svg>
+    <div class="rw-hud">
+      <p class="rw-kicker">東涌谷 · Tung Chung Valley</p>
+      <div class="rw-year"><b id="rw-year">2026</b><span>年</span></div>
+      <p id="rw-caption" class="rw-caption">新市鎮、機場與公路</p>
+      <div class="rw-track" aria-hidden="true">
+        <i id="rw-fill"></i>
+        <span style="left:0%">2026</span><span style="left:41%">2008</span><span style="left:71%">1998</span><span style="left:100%">1992</span>
+      </div>
+      <p id="rw-load" class="rw-load">地圖預載中…</p>
+    </div>
+    <div class="rw-foot">
+      <span id="rw-note">由現在回溯至一九九二年</span>
+      <button id="rw-skip" type="button">跳過 →</button>
     </div>
   </div>
 </div>
@@ -1162,7 +1595,10 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
     <nav class="view-tabs" id="view-tabs" aria-label="檢視模式">
       <button type="button" data-view="map" aria-pressed="true">檔案搜尋<span>Archives search</span></button>
       <button type="button" data-view="network" aria-pressed="false">詞語網絡<span>Word network</span></button>
+      <button type="button" data-view="people" aria-pressed="false">人際關係<span>People</span></button>
     </nav>
+
+    <button id="tour-start" type="button">網站導覽<span>Site tour</span></button>
 
 <section id="archive-search" aria-label="Search photographs and field notes">
 <form id="search-form"><label for="search-query">搜尋相片與田野筆記</label>
@@ -1200,6 +1636,17 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
 <button class="ctl" id="net-csv" type="button">匯出詞對 CSV</button>
 <p class="net-note">詞表由校對稿重新斷詞（T03D02–T03D10）：已排除停用詞、標點、數字、記錄者姓名與「行間插入」一類整理註。每個保留詞只與同一句內右側最多 5 個保留詞配對，同詞不自連，不跨頁、不跨村。合併圖中同一詞跨村加總，但村落分佈與摘錄仍逐村標示，故不表示因果。</p>
 </section>
+<section id="ppl-controls" hidden aria-label="People graph controls">
+<p class="net-intro">人際關係圖。分數＝受訪者提及另一位村民的次數 × 3，加上兩人共同提及的活動／地方 × 1。點圖上任何圓點，即以該人為中心重繪；虛線是同題連帶，點線是親屬。</p>
+<label for="ppl-village">村落範圍</label>
+<select id="ppl-village"></select>
+<label for="ppl-search">找村民</label>
+<input type="search" id="ppl-search" placeholder="姓名或身份，例如：村長" autocomplete="off">
+<label class="opt net-cross-row"><input type="checkbox" id="ppl-cross" checked><span class="opt-name">顯示跨村連帶</span></label>
+<label class="opt net-cross-row"><input type="checkbox" id="ppl-topic" checked><span class="opt-name">顯示同題連帶（只有共同活動／地方）</span></label>
+<div id="ppl-roster" class="pp-roster" aria-label="村民名錄"></div>
+<p class="net-note">名錄來自 7 份校對稿的訪問段落及首頁手繪圖上的住戶標註。只有筆記明確寫出姓名、稱謂或身份的人才列入；記錄者、受訪者未點名的家人不列入。沒有連帶的人仍保留在名錄，圖上只顯示其個人主題。</p>
+</section>
 </div>
 
 <section id="network-view" aria-label="Word co-occurrence network">
@@ -1223,7 +1670,26 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
   </aside>
 </section>
 
+<section id="people-view" aria-label="Interpersonal relationship graph">
+  <div class="ppl-board">
+    <div class="ppl-toolbar">
+      <div><b>人際關係圖</b><small>Villagers &amp; their ties · T03 field notes</small></div>
+      <span id="ppl-stats" role="status"></span>
+    </div>
+    <div id="ppl-figure" class="ppl-figure"></div>
+    <p id="ppl-caption" class="ppl-caption"></p>
+    <div class="ppl-legend" aria-label="線的種類">
+      <span><i class="l-mention"></i>實線：互相點名 3 分／次</span>
+      <span><i class="l-topic"></i>點線：只有共同活動／地方 1 分／項</span>
+      <span><i class="l-kin"></i>虛線：親屬（不計分）</span>
+      <span><i class="l-cross"></i>弧線：跨村</span>
+    </div>
+  </div>
+  <aside class="net-reader ppl-reader" id="ppl-reader" aria-label="Person record"></aside>
+</section>
+
 <div id="village-tip" hidden role="tooltip"></div>
+<div id="house-tip" hidden role="tooltip"></div>
 <aside id="village-panel" hidden aria-label="村落資料"></aside>
 
 <aside class="meta" id="meta" hidden aria-label="相片記錄">
@@ -1255,6 +1721,16 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
           </label>
           <p class="panel-note">懸停村落點可看歷史、關鍵詞、共現詞與詞網預覽；點擊開啟村落資料頁。</p>
           <button class="ctl panel-zoom" id="zoom-villages" type="button">移至村落點</button>
+        </div>
+
+        <div class="mode-block house-block">
+          <label class="opt">
+            <input type="checkbox" id="layer-houses" checked />
+            <span class="opt-name">屋舍點 &mdash; 手繪平面圖編號</span>
+          </label>
+          <p class="panel-note" id="house-count">上嶺皮 · 石榴埔 · 莫家村 · 龍井頭</p>
+          <p class="panel-note">首頁手繪平面圖上的門牌／神位／堂祠。懸停顯示代號、住戶與筆記原文；縮放至 18 級以上顯示，或用下方按鈕。</p>
+          <button class="ctl panel-zoom" id="zoom-houses" type="button">移至屋舍點</button>
         </div>
 
         <div class="mode-block">
@@ -1325,13 +1801,16 @@ body.notes-open .controls { right: calc(18px + var(--meta-w) + 16px); }
 <script id="archive-points" type="application/json">{"features": [{"geometry": {"coordinates": [113.9281906, 22.2735663], "type": "Point"}, "id": 2, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P01", "flim_keycode": "1-8", "handler": "王羽彤", "location_note": "南輋，亦稱藍輋，位於大嶼山東涌古城附近，鄰近稔園及石榴埔村，同屬大嶼山東涌北部/南部交界一帶的鄉村。村民為李姓，十四世祖由內地遷往新安縣烏蛟騰開基立業，其後人後來遷至藍輋村定居繁衍至今。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P01", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P01.jpg", "photo_subject": "landscape", "photographer": "陳一峰", "photographer_latitude": 22.2735663, "photographer_longitude": 113.9281906, "place_name": "南(藍)輋遠景", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927062, 22.273747], "type": "Point"}, "id": 3, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P02", "flim_keycode": "1-9", "handler": "王羽彤", "location_note": "南輋，亦稱藍輋，位於大嶼山東涌古城附近，鄰近稔園及石榴埔村，同屬大嶼山東涌北部/南部交界一帶的鄉村。村民為李姓，十四世祖由內地遷往新安縣烏蛟騰開基立業，其後人後來遷至藍輋村定居繁衍至今。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P02", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P02.jpg", "photo_subject": "village", "photographer": "陳一峰", "photographer_latitude": 22.273747, "photographer_longitude": 113.927062, "place_name": "南(藍)輋全村", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927137, 22.273731], "type": "Point"}, "id": 4, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P03", "flim_keycode": "1-10", "handler": "王羽彤", "location_note": "村門是村落入口的建築標誌，上寫有村落名「南輋村」，惟「輋」字褪色。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P03", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P03.jpg", "photo_subject": "architecture", "photographer": "N/A", "photographer_latitude": 22.273731, "photographer_longitude": 113.927137, "place_name": "南(藍)輋村門", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 5, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、相片主體與P12/P19相同，但與P06/P07/P08/P10近左一井的伯公神位不同，因此修訂為(或為伯公)神位", "file_name": "B05P04", "flim_keycode": "1-13", "handler": "王羽彤", "location_note": "伯公是客家人對土地公（福德正神、土神）的親暱尊稱，「五祀 (門神、戶神、井神、灶神、土神)」之一。在客家村落中，伯公是守護地方的保護神，常出現在路口、橋頭、樹下或田頭，形式多樣（如石碑、小社壇等）。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P04", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P04.jpg", "photo_subject": "shrine", "photographer": "陳一峰", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村口路旁(或為伯公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927137, 22.273731], "type": "Point"}, "id": 6, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P11/P18主體相同，修訂place_name為「南(藍)輋村門的開門公神位」", "file_name": "B05P05", "flim_keycode": "1-14", "handler": "王羽彤", "location_note": "開門公應是俗稱或村落的獨特叫法，正式名稱是門神，「五祀 (門神、戶神、井神、灶神、土神)」之一，是東亞民間信仰中守衛大門、驅邪避凶、招福迎祥的神靈。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P05", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P05.jpg", "photo_subject": "shrine", "photographer": "N/A", "photographer_latitude": 22.273731, "photographer_longitude": 113.927137, "place_name": "南(藍)輋村門的開門公神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 7, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P09/P13主體相同，修訂place_name為「南(藍)輋村左一井及水井公神位」", "file_name": "B05P06", "flim_keycode": "1-15", "handler": "王羽彤", "location_note": "立於水井上的為水井公神位，又稱井神或與「水井媽」合稱水井公水井媽，為「五祀 (門神、戶神、井神、灶神、土神)」之一，是掌管水井與保障飲水平安的居家保護神。井神多數沒有專屬的大型廟宇，部分地方會在井邊建造小神龕供奉；若有雕刻造像，常為一男一女並肩而坐的石像，分別稱為「水井公」與「水井媽」。古人開新井時會舉行奠祭儀式；家中添丁、產婦滿月第一次挑水時，或在逢年過節、大旱求雨時，往往會向水井燃香、燒紙錢，或先倒半桶水入井以示敬意。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P06", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P06.jpg", "photo_subject": "shrine", "photographer": "陳一峰", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村左一井及水井公神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 8, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P08/P10主體相同，但與P04/P12/P19伯公神位不同，因此修訂為(或為伯公)神位", "file_name": "B05P07", "flim_keycode": "1-16", "handler": "王羽彤", "location_note": "伯公是客家人對土地公（福德正神、土神）的親暱尊稱，「五祀 (門神、戶神、井神、灶神、土神)」之一。在客家村落中，伯公是守護地方的保護神，常出現在路口、橋頭、樹下或田頭，形式多樣（如石碑、小社壇等）。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P07", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P07.jpg", "photo_subject": "shrine", "photographer": "陳一峰", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村近左一井的(或為伯公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 9, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P07/P10主體相同，但與P04/P12/P19伯公神位不同，因此修訂為(或為伯公)神位", "file_name": "B05P08", "flim_keycode": "1-17", "handler": "王羽彤", "location_note": "伯公是客家人對土地公（福德正神、土神）的親暱尊稱，「五祀 (門神、戶神、井神、灶神、土神)」之一。在客家村落中，伯公是守護地方的保護神，常出現在路口、橋頭、樹下或田頭，形式多樣（如石碑、小社壇等）。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P08", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P08.jpg", "photo_subject": "shrine", "photographer": "陳一峰", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村近左一井的(或為伯公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 10, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P06/P13主體相同，修訂place_name為「南(藍)輋村左一井及水井公神位」", "file_name": "B05P09", "flim_keycode": "1-18", "handler": "王羽彤", "location_note": "立於水井上的為水井公神位，又稱井神或與「水井媽」合稱水井公水井媽，為「五祀 (門神、戶神、井神、灶神、土神)」之一，是掌管水井與保障飲水平安的居家保護神。井神多數沒有專屬的大型廟宇，部分地方會在井邊建造小神龕供奉；若有雕刻造像，常為一男一女並肩而坐的石像，分別稱為「水井公」與「水井媽」。古人開新井時會舉行奠祭儀式；家中添丁、產婦滿月第一次挑水時，或在逢年過節、大旱求雨時，往往會向水井燃香、燒紙錢，或先倒半桶水入井以示敬意。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P09", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P09.jpg", "photo_subject": "shrine", "photographer": "陳一峰", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村左一井及水井公神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 11, "properties": {"box_no": "B05", "capture_date_end": "1992", "capture_date_start": "1992", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P07/P08主體相同，但與P04/P12/P19伯公神位不同，因此修訂為(或為伯公)神位", "file_name": "B05P10", "flim_keycode": "4-22", "handler": "王羽彤", "location_note": "伯公是客家人對土地公（福德正神、土神）的親暱尊稱，「五祀 (門神、戶神、井神、灶神、土神)」之一。在客家村落中，伯公是守護地方的保護神，常出現在路口、橋頭、樹下或田頭，形式多樣（如石碑、小社壇等）。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P10", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P10.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村近左一井的(或為伯公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927137, 22.273731], "type": "Point"}, "id": 12, "properties": {"box_no": "B05", "capture_date_end": "1992", "capture_date_start": "1992", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P05/P18主體相同，修訂place_name為「南(藍)輋村門的開門公神位」", "file_name": "B05P11", "flim_keycode": "4-23", "handler": "王羽彤", "location_note": "開門公應是俗稱或村落的獨特叫法，正式名稱是門神，「五祀 (門神、戶神、井神、灶神、土神)」之一，是東亞民間信仰中守衛大門、驅邪避凶、招福迎祥的神靈。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P11", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P11.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273731, "photographer_longitude": 113.927137, "place_name": "南(藍)輋村門的開門公神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 13, "properties": {"box_no": "B05", "capture_date_end": "1992", "capture_date_start": "1992", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、相片主體與P04/P19相同，但與P06/P07/P08/P10近左一井的伯公神位不同，因此修訂為(或為伯公)神位", "file_name": "B05P12", "flim_keycode": "4-20", "handler": "王羽彤", "location_note": "伯公是客家人對土地公（福德正神、土神）的親暱尊稱，「五祀 (門神、戶神、井神、灶神、土神)」之一。在客家村落中，伯公是守護地方的保護神，常出現在路口、橋頭、樹下或田頭，形式多樣（如石碑、小社壇等）。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P12", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P12.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村口路旁(或為伯公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 14, "properties": {"box_no": "B05", "capture_date_end": "1992", "capture_date_start": "1992", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P06/P09主體相同，修訂place_name為「南(藍)輋村左一井及水井公神位」", "file_name": "B05P13", "flim_keycode": "4-21", "handler": "王羽彤", "location_note": "立於水井上的為水井公神位，又稱井神或與「水井媽」合稱水井公水井媽，為「五祀 (門神、戶神、井神、灶神、土神)」之一，是掌管水井與保障飲水平安的居家保護神。井神多數沒有專屬的大型廟宇，部分地方會在井邊建造小神龕供奉；若有雕刻造像，常為一男一女並肩而坐的石像，分別稱為「水井公」與「水井媽」。古人開新井時會舉行奠祭儀式；家中添丁、產婦滿月第一次挑水時，或在逢年過節、大旱求雨時，往往會向水井燃香、燒紙錢，或先倒半桶水入井以示敬意。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P13", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P13.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村左一井及水井公神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.9281906, 22.2735663], "type": "Point"}, "id": 15, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P14", "flim_keycode": "10-24", "handler": "王羽彤", "location_note": "南輋，亦稱藍輋，位於大嶼山東涌古城附近，鄰近稔園及石榴埔村，同屬大嶼山東涌北部/南部交界一帶的鄉村。村民為李姓，十四世祖由內地遷往新安縣烏蛟騰開基立業，其後人後來遷至藍輋村定居繁衍至今。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P14", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P14.jpg", "photo_subject": "landscape", "photographer": "張振江", "photographer_latitude": 22.2735663, "photographer_longitude": 113.9281906, "place_name": "南(藍)輋遠景", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 16, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、新增「當天」別名「天公」作補充", "file_name": "B05P15", "flim_keycode": "10-28", "handler": "王羽彤", "location_note": "當天即「天公」，屬村內神位。拜當天是新居入伙或年節祈福時非常重要的祭祀儀式，通常在上午至中午前吉時，面向屋外或露台向著天空完成，以祈求天神賜福、保佑闔家安康與宅運。儀式順序為先拜當天（天神），次拜地主，後拜門口。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P15", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P15.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村內的當天(天公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 17, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P16", "flim_keycode": "10-29", "handler": "王羽彤", "location_note": "灶君又稱灶神、灶王爺、司命真君，「五祀 (門神、戶神、井神、灶神、土神)」之一，主理廚房與爐火、保佑闔家平安與豐衣足食，同時負有監察全家善惡的任務。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P16", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P16.jpg", "photo_subject": "home altar", "photographer": "張振江", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村內的灶君", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927137, 22.273731], "type": "Point"}, "id": 18, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P17", "flim_keycode": "10-30", "handler": "王羽彤", "location_note": "村門是村落入口的建築標誌，上寫有村落名「南輋村」，惟「輋」字褪色，並以橫批「鴻禧」及「大吉」遮擋，下有對聯，充滿新年喜慶氛圍。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P17", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P17.jpg", "photo_subject": "architecture", "photographer": "張振江", "photographer_latitude": 22.273731, "photographer_longitude": 113.927137, "place_name": "南(藍)輋村門", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927137, 22.273731], "type": "Point"}, "id": 19, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、因與P05/P11主體相同，修訂place_name為「南(藍)輋村門的開門公神位」", "file_name": "B05P18", "flim_keycode": "10-31", "handler": "王羽彤", "location_note": "開門公應是俗稱或村落的獨特叫法，正式名稱是門神，「五祀 (門神、戶神、井神、灶神、土神)」之一，是東亞民間信仰中守衛大門、驅邪避凶、招福迎祥的神靈。神位亦貼上了紅條並「大吉」揮春，充滿新年喜慶氛圍。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P18", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P18.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273731, "photographer_longitude": 113.927137, "place_name": "南(藍)輋村門的開門公神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 20, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」、相片主體與P04/P12相同，但與P06/P07/P08/P10近左一井的伯公神位不同，因此修訂為(或為伯公)神位", "file_name": "B05P19", "flim_keycode": "10-32", "handler": "王羽彤", "location_note": "伯公是客家人對土地公（福德正神、土神）的親暱尊稱。在客家村落中，伯公是守護地方的保護神，常出現在路口、橋頭、樹下或田頭，形式多樣（如石碑、小社壇等）。神位亦貼上了紅條並「大吉」揮春，充滿新年喜慶氛圍。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P19", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P19.jpg", "photo_subject": "shrine", "photographer": "張振江", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋村口路旁(或為伯公)神位", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927013, 22.273827], "type": "Point"}, "id": 21, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、依P03中村門上寫有「南X村」，更正相片地點「北峰」為「南(藍)輋」", "file_name": "B05P20", "flim_keycode": "10-33", "handler": "王羽彤", "location_note": "南輋，亦稱藍輋，位於大嶼山東涌古城附近，鄰近稔園及石榴埔村，同屬大嶼山東涌北部/南部交界一帶的鄉村。村民為李姓，十四世祖由內地遷往新安縣烏蛟騰開基立業，其後人後來遷至藍輋村定居繁衍至今，惟「荒地」不等同已確認的廢棄農田。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P20", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P20.jpg", "photo_subject": "landscape", "photographer": "N/A", "photographer_latitude": 22.273827, "photographer_longitude": 113.927013, "place_name": "南(藍)輋附近荒地", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927606, 22.273463], "type": "Point"}, "id": 22, "properties": {"box_no": "B05", "capture_date_end": "Jan-92", "capture_date_start": "Dec-91", "cleaning_note": "內容統一為繁體", "file_name": "B05P21", "flim_keycode": "1-11", "handler": "王羽彤", "location_note": "稔園位於大嶼山東涌谷一帶，鄰近藍輋村及石榴埔村，早於1980年代已廢村。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P21", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P21.jpg", "photo_subject": "landscape", "photographer": "陳一峰", "photographer_latitude": 22.273463, "photographer_longitude": 113.927606, "place_name": "稔園遠景", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927279, 22.27257], "type": "Point"}, "id": 23, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、「金塔（稔?右?)」整理為place_name「稔園右側金塔」", "file_name": "B05P22", "flim_keycode": "10-23", "handler": "王羽彤", "location_note": "金塔俗稱「瓦拔」，是中國華南地區與香港傳統喪葬習俗中的一種特製陶土容器，專門用來盛載先人起骨(執骨)後的未經火化實體骨骼。先人土葬約 6 至 12 年後，由執骨師傅破土將骸骨取出、清潔並按人體結構由下而上重新排列放入金塔內，象徵「入土為安」與保持先人身體完整。", "location_precision": "Village-level", "location_source": "Google Maps", "photo_no": "P22", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P22.jpg", "photo_subject": "cemetery", "photographer": "張振江", "photographer_latitude": 22.27257, "photographer_longitude": 113.927279, "place_name": "稔園右側金塔", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927606, 22.273463], "type": "Point"}, "id": 24, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體", "file_name": "B05P23", "flim_keycode": "10-25", "handler": "王羽彤", "location_note": "稔園位於大嶼山東涌谷一帶，鄰近藍輋村及石榴埔村，有指早於1980年代已廢村。參考地政總處1987年地圖，只剩下東、西兩房。", "location_precision": "Approximate ", "location_source": "Google Maps", "photo_no": "P23", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P23.jpg", "photo_subject": "landscape", "photographer": "張振江", "photographer_latitude": 22.273463, "photographer_longitude": 113.927606, "place_name": "稔園遠景", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.927177, 22.272402], "type": "Point"}, "id": 25, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、「?房（右）（稔?）」整理為place_name「稔園東房(右)」", "file_name": "B05P24", "flim_keycode": "10-26", "handler": "王羽彤", "location_note": "稔園位於大嶼山東涌谷一帶，鄰近藍輋村及石榴埔村，有指早於1980年代已廢村，參考地政總處1987年地圖只標註兩幢房屋，推斷相中為西邊的村屋。", "location_precision": "Approximate ", "location_source": "Map 1:1 000 9-SE-13C (Ed 1987-09)", "photo_no": "P24", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P24.jpg", "photo_subject": "architecture", "photographer": "張振江", "photographer_latitude": 22.272402, "photographer_longitude": 113.927177, "place_name": "稔園東房(右)", "sorting_date": "26-Aug-26"}, "type": "Feature"}, {"geometry": {"coordinates": [113.92738, 22.272376], "type": "Point"}, "id": 26, "properties": {"box_no": "B05", "capture_date_end": "Feb-92", "capture_date_start": "Feb-92", "cleaning_note": "內容統一為繁體、「?房（左）（稔?）」整理為place_name「稔園東房(左)」", "file_name": "B05P25", "flim_keycode": "10-27", "handler": "王羽彤", "location_note": "稔園位於大嶼山東涌谷一帶，鄰近藍輋村及石榴埔村，有指早於1980年代已廢村，參考地政總處1987年地圖只標註兩幢房屋，推斷相中為東邊的村屋。", "location_precision": "Approximate ", "location_source": "Map 1:1 000 9-SE-13C (Ed 1987-09)", "photo_no": "P25", "photo_path": "C:\\Users\\user\\OneDrive - The Chinese University of Hong Kong\\Yr4\\ANTH3323\\mod1\\B05\\B05P25.jpg", "photo_subject": "architecture", "photographer": "張振江", "photographer_latitude": 22.272376, "photographer_longitude": 113.92738, "place_name": "稔園東房(左)", "sorting_date": "26-Aug-26"}, "type": "Feature"}], "type": "FeatureCollection"}</script>
 <script src="notes-data.js"></script>
 <script src="village-data.js"></script>
+<script src="houses-data.js"></script>
+<script src="people-data.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/georaster@1.5.6/dist/georaster.browser.bundle.min.js"></script>
-<script src="https://unpkg.com/georaster-layer-for-leaflet/dist/georaster-layer-for-leaflet.min.js"></script>
 <script src="./map.js"></script>
 <script src="./village-layer.js"></script>
+<script src="./people.js"></script>
+<script src="./house-layer.js"></script>
 <script src="./network.js"></script>
 <script src="./notes-search.js"></script>
 <script src="./intro.js"></script>
+<script src="./tour.js"></script>
 </body>
 </html>

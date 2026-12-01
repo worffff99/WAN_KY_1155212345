@@ -24,7 +24,10 @@
   L.control.zoom({ position: "bottomleft" }).addTo(map);
   L.control.scale({ position: "bottomleft", imperial: false }).addTo(map);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
+    // One extra level: the house points drawn on the field-note sketches sit a
+    // few metres apart and need z20 to separate.  z19 tiles are overzoomed.
+    maxZoom: 20,
+    maxNativeZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   map.createPane("archivePoints");
@@ -264,79 +267,89 @@
       /* ---------------- layer control ---------------- */
 
 
+      // Browser display uses lossless PNG copies of the GeoTIFFs.  A <img> can
+      // be opened from file://, whereas fetch() of a local .tif is blocked by
+      // the browser; imageOverlay also avoids decoding 13k-pixel TIFFs in JS.
+      // The original .tif files are kept in the repository for QGIS.
       const SOURCES = {
-  "T1200_190SE_D_196801_modified_22cd3a28_97da_4b43_9a88_708e829d66c5": "layer-1-t1200_190se_d_196801_modified_22cd3a28_97da_4b43.tif",
-  "T1200_207NE_B_196802_modified_03bddc70_106b_45e1_8e3e_c5ef396adb34": "layer-2-t1200_207ne_b_196802_modified_03bddc70_106b_45e1.tif",
-  "T1200_190SE_D_197812_modified_4ceb8c13_093f_4108_86c5_91a707ad402d": "layer-3-t1200_190se_d_197812_modified_4ceb8c13_093f_4108.tif",
-  "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad": "layer-4-t1200_207ne_b_197807_modified_32265cf2_66bb_40a3.tif",
-  "HP1C_09SE13A_198704_modified_6b95ddb4_348f_49ba_8944_0f3be54c6dd5": "layer-5-hp1c_09se13a_198704_modified_6b95ddb4_348f_49ba_.tif",
-  "HP1C_09SE13A_199805_modified_c9110147_e67c_439f_8902_0d509720c0b7": "layer-6-hp1c_09se13a_199805_modified_c9110147_e67c_439f_.tif",
-  "HP1C_09SE13A_200803_modified_e43825a2_0ba4_43d2_9692_35abd8dc42e8": "layer-7-hp1c_09se13a_200803_modified_e43825a2_0ba4_43d2_.tif",
-  "HP1C_09SE13C_198709_modified_8e0f284f_90e1_44c1_bbc5_c9f937528cc8": "layer-8-hp1c_09se13c_198709_modified_8e0f284f_90e1_44c1_.tif",
-  "HP1C_09SE13C_199910_modified_8bce7e8d_9809_4fbd_9e06_7fa580a74597": "layer-9-hp1c_09se13c_199910_modified_8bce7e8d_9809_4fbd_.tif",
-  "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922": "layer-10-hp1c_09se13c_200801_modified_367a29c2_5cde_49c2_.tif",
-  "SE9A_2026": "layer-11-9se_a_2026.tif",
-  "SE9C_2026": "layer-12-9se_c_2026.tif"
+  "T1200_190SE_D_196801_modified_22cd3a28_97da_4b43_9a88_708e829d66c5": {
+    file:"imagery/layer-1.png", bounds:[[22.2751520,113.9211140],[22.2833410,113.9331163]] },
+  "T1200_207NE_B_196802_modified_03bddc70_106b_45e1_8e3e_c5ef396adb34": {
+    file:"imagery/layer-2.png", bounds:[[22.2676048,113.9213446],[22.2763735,113.9331448]] },
+  "T1200_190SE_D_197812_modified_4ceb8c13_093f_4108_86c5_91a707ad402d": {
+    file:"imagery/layer-3.png", bounds:[[22.2751447,113.9213644],[22.2833757,113.9331355]] },
+  "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad": {
+    file:"imagery/layer-4.png", bounds:[[22.2675056,113.9212956],[22.2765897,113.9331489]] },
+  "HP1C_09SE13A_198704_modified_6b95ddb4_348f_49ba_8944_0f3be54c6dd5": {
+    file:"imagery/layer-5.png", bounds:[[22.2726634,113.9264098],[22.2794796,113.9345475]] },
+  "HP1C_09SE13A_199805_modified_c9110147_e67c_439f_8902_0d509720c0b7": {
+    file:"imagery/layer-6.png", bounds:[[22.2727967,113.9264175],[22.2795697,113.9345727]] },
+  "HP1C_09SE13A_200803_modified_e43825a2_0ba4_43d2_9692_35abd8dc42e8": {
+    file:"imagery/layer-7.png", bounds:[[22.2727492,113.9264539],[22.2795373,113.9345209]] },
+  "HP1C_09SE13C_198709_modified_8e0f284f_90e1_44c1_bbc5_c9f937528cc8": {
+    file:"imagery/layer-8.png", bounds:[[22.2672100,113.9263848],[22.2740968,113.9345658]] },
+  "HP1C_09SE13C_199910_modified_8bce7e8d_9809_4fbd_9e06_7fa580a74597": {
+    file:"imagery/layer-9.png", bounds:[[22.2672811,113.9264145],[22.2741165,113.9345838]] },
+  "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922": {
+    file:"imagery/layer-10.png", bounds:[[22.2673099,113.9264700],[22.2741447,113.9345302]] },
+  "SE9A_2026": {
+    file:"imagery/layer-11.png", bounds:[[22.2736087,113.8976931],[22.3007580,113.9341310]] },
+  "SE9C_2026": {
+    file:"imagery/layer-12.png", bounds:[[22.2465170,113.8977469],[22.2736664,113.9341778]] }
 };
       const desired = new Map();
-      const rasters = new Map();
-      const loading = new Map();
-      let queue = Promise.resolve();
+      const overlays = new Map();
       const loadingNames = new Set();
       function showLoading() {
         status.hidden = !loadingNames.size;
         status.textContent = loadingNames.size ? "Loading imagery: " + [...loadingNames].join(", ") : "";
       }
-      function ensureRaster(id) {
-        if (rasters.has(id)) return Promise.resolve(rasters.get(id));
-        if (loading.has(id)) return loading.get(id);
-        const task = queue.catch(() => {}).then(async () => {
-          if (!desired.get(id)?.on) return null;
-          if (!window.parseGeoraster || !window.GeoRasterLayer) throw new Error("GeoTIFF display dependencies did not load.");
-          const entry = IMAGERY.find(item => item.id === id);
-          loadingNames.add(entry.label); showLoading();
-          try {
-            const url = new URL(SOURCES[id], document.baseURI).href;
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
-            const buffer = await response.arrayBuffer();
-            const raster = await parseGeoraster(buffer);
-            const paneName = "imagery-" + IMAGERY.findIndex(item => item.id === id);
-            if (!map.getPane(paneName)) map.createPane(paneName);
-            map.getPane(paneName).style.zIndex = String(300 + IMAGERY.findIndex(item => item.id === id));
-            map.getPane(paneName).style.pointerEvents = "none";
-            const layer = new GeoRasterLayer({
-              georaster:raster, pane:paneName, opacity:desired.get(id)?.opacity ?? 1,
-              resolution:128, keepBuffer:2, updateWhenIdle:true
-            });
-            // GeoRasterLayer validates projection while constructing/adding the layer.
-            // Do not invoke isSupportedProjection() without its projection argument:
-            // some builds try to stringify undefined and abort an otherwise valid layer.
-            layer.on("tileerror", event => report("Tile rendering failed: " + entry.label, event.error));
-            rasters.set(id, layer);
-            const current = desired.get(id);
-            if (current?.on) { layer.setOpacity(current.opacity); layer.addTo(map); }
-            return layer;
-          } finally { loadingNames.delete(entry.label); showLoading(); }
+      function ensureOverlay(id) {
+        if (overlays.has(id)) return overlays.get(id);
+        const entry = IMAGERY.find(item => item.id === id);
+        const source = SOURCES[id];
+        const index = IMAGERY.findIndex(item => item.id === id);
+        const paneName = "imagery-" + index;
+        if (!map.getPane(paneName)) map.createPane(paneName);
+        map.getPane(paneName).style.zIndex = String(300 + index);
+        map.getPane(paneName).style.pointerEvents = "none";
+        const layer = L.imageOverlay(new URL(source.file, document.baseURI).href, source.bounds, {
+          pane:paneName, opacity:desired.get(id)?.opacity ?? 1,
+          interactive:false, alt:entry.label
         });
-        queue = task.catch(() => {});
-        loading.set(id, task);
-        task.catch(error => report("Could not display " + (IMAGERY.find(item => item.id === id)?.label || id), error))
-          .finally(() => loading.delete(id));
-        return task;
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          loadingNames.delete(entry.label);
+          showLoading();
+        };
+        layer.once("load", done);
+        layer.once("error", () => {
+          done();
+          report("Could not display " + entry.label, new Error("image could not be loaded"));
+          if (map.hasLayer(layer)) map.removeLayer(layer);
+          overlays.delete(id);
+        });
+        loadingNames.add(entry.label);
+        showLoading();
+        overlays.set(id, layer);
+        const current = desired.get(id);
+        if (current?.on) { layer.setOpacity(current.opacity); layer.addTo(map); }
+        return layer;
       }
       const setVisible = (id, on) => {
         const current = desired.get(id) || { on:false, opacity:1 };
         current.on=on; desired.set(id,current);
-        const layer=rasters.get(id);
+        const layer=overlays.get(id);
         if (!on) { if (layer && map.hasLayer(layer)) map.removeLayer(layer); }
         else if (layer) { layer.setOpacity(current.opacity); if (!map.hasLayer(layer)) layer.addTo(map); }
-        else ensureRaster(id);
+        else ensureOverlay(id);
       };
       const setOpacity = (id, value) => {
         const current=desired.get(id) || { on:false, opacity:1 };
         current.opacity=value; desired.set(id,current);
-        rasters.get(id)?.setOpacity(value);
+        overlays.get(id)?.setOpacity(value);
       };
       const applyLayers = () => {
         const active=new Set(state.mode === "timeline" ? PERIODS[state.period].layers : []);
@@ -916,5 +929,5 @@
       };
 
       window.archiveDiagnostics = () => ({ engine:"Leaflet", points:featureData.features.length,
-        imagery:IMAGERY.map(item => ({name:item.label,source:SOURCES[item.id],...desired.get(item.id),loaded:rasters.has(item.id)})) });
+        imagery:IMAGERY.map(item => ({name:item.label,source:SOURCES[item.id].file,...desired.get(item.id),loaded:overlays.has(item.id)})) });
 })();

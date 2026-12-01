@@ -180,7 +180,10 @@
     const body = $("np-body");
 
     title.textContent = `${village} · 田野筆記`;
-    sub.textContent = `${v.file} · ${list.length} 段${q ? `符合「${queryEl.value.trim()}」` : "（首 8 段）"}`;
+    const total = N.passages.filter((x) => x.v === village).length;
+    sub.textContent = `${v.file} · ${q
+      ? `符合「${queryEl.value.trim()}」${list.length} 段`
+      : total > list.length ? `共 ${total} 段 · 顯示前 ${list.length} 段` : `共 ${total} 段`}`;
     tools.innerHTML = `
       <button type="button" data-nav="prev" ${idx <= 0 ? "disabled" : ""}>← 上一段</button>
       <span>${idx + 1} / ${list.length}</span>
@@ -205,16 +208,21 @@
     });
 
     const current = body.querySelector(`[data-i="${idx}"]`);
-    if (current) current.scrollIntoView({ block: "center" });
+    if (current) {
+      body.querySelectorAll(".np-passage.current").forEach((el) => el.classList.remove("current"));
+      current.classList.add("current");
+      current.scrollIntoView({ block: "center" });
+    }
   }
 
   function openAt(p, q) {
     if (!panel) return;
     const all = N.passages.filter((x) => x.v === p.v);
-    let list = q ? all.filter((x) => norm(x.text).includes(q)) : all.slice(0, 8);
+    let list = q ? all.filter((x) => norm(x.text).includes(q)) : all;
     if (!list.length) list = [p];
     let idx = list.findIndex((x) => x.i === p.i);
-    if (idx < 0) idx = 0;
+    // A passage reached from a house point may sit outside the cap below.
+    if (idx < 0) { list = [p, ...list]; idx = 0; }
     state = { list: list.slice(0, 40), idx, q, village: p.v };
     window.T03Villages?.close?.();
     window.T03Archive?.closeRecord?.();
@@ -280,7 +288,16 @@
     }
   }
 
-  window.T03Notes = { openVillage, close, openAt, count: N.passages.length };
+  window.T03Notes = {
+    openVillage,
+    close,
+    openAt,
+    openIndex(i) {
+      const p = N.passages[Number(i)];
+      if (p) openAt(p, "");
+    },
+    count: N.passages.length
+  };
 
   // map.js renders its first result list during its own init; wait a beat so
   // the note section lands after it.
