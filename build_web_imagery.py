@@ -13,6 +13,7 @@ Run:  python3 build_web_imagery.py
 """
 import os
 import rasterio
+import numpy as np
 from PIL import Image
 from rasterio.warp import transform_bounds
 
@@ -43,6 +44,32 @@ def export(path):
     with rasterio.open(src) as ds:
         grey = ds.read(1)
         west, south, east, north = transform_bounds(ds.crs, "EPSG:4326", *ds.bounds)
+
+    # Some scans have a solid black strip outside the map frame.  Trim only a
+    # contiguous near-black margin at each edge, then shrink the bounds by the
+    # same fraction so the map content stays exactly where it was.
+    black = grey < 20
+    col = black.mean(axis=0)
+    row = black.mean(axis=1)
+
+    def run(values):
+        count = 0
+        for value in values:
+            if value > 0.25:
+                count += 1
+            else:
+                break
+        return count
+
+    left, right = run(col), run(col[::-1])
+    top, bottom = run(row), run(row[::-1])
+    if left or right or top or bottom:
+        height, width = grey.shape
+        grey = grey[top:height - bottom, left:width - right]
+        span_x, span_y = east - west, north - south
+        west, east = west + span_x * left / width, east - span_x * right / width
+        south, north = south + span_y * bottom / height, north - span_y * top / height
+
     Image.fromarray(grey, "L").save(out_path, format="PNG", optimize=True)
     return out_name, os.path.getsize(out_path), ((south, west), (north, east))
 

@@ -116,6 +116,10 @@
       const IMAGERY = [
         { id: "T1200_190SE_D_196801_modified_22cd3a28_97da_4b43_9a88_708e829d66c5", label: "190se_d_1968/01" },
         { id: "T1200_207NE_B_196802_modified_03bddc70_106b_45e1_8e3e_c5ef396adb34", label: "207ne_b_1968/02" },
+        { id: "T1200_190SE_A_196801", label: "190se_a_1968" },
+        { id: "T1200_190SE_B_196801", label: "190se_b_1968" },
+        { id: "T1200_191SW_A_196802", label: "191sw_a_1968" },
+        { id: "T1200_191SW_C_196802", label: "191sw_c_1968" },
         { id: "T1200_190SE_D_197812_modified_4ceb8c13_093f_4108_86c5_91a707ad402d", label: "190se_d_1978/12" },
         { id: "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad", label: "207ne_b_1978/07" },
         { id: "HP1C_09SE13A_198704_modified_6b95ddb4_348f_49ba_8944_0f3be54c6dd5", label: "09se13a_1987/04" },
@@ -136,9 +140,13 @@
           label: "1968",
           layers: [
             "T1200_190SE_D_196801_modified_22cd3a28_97da_4b43_9a88_708e829d66c5",
-            "T1200_207NE_B_196802_modified_03bddc70_106b_45e1_8e3e_c5ef396adb34"
+            "T1200_207NE_B_196802_modified_03bddc70_106b_45e1_8e3e_c5ef396adb34",
+            "T1200_190SE_A_196801",
+            "T1200_190SE_B_196801",
+            "T1200_191SW_A_196802",
+            "T1200_191SW_C_196802"
           ],
-          sheets: "T1200-190SE_D-196801 / T1200-207NE_B-196802"
+          sheets: "190SE_A / 190SE_B / 190SE_D / 191SW_A / 191SW_C / 207NE_B"
         },
         {
           label: "1978",
@@ -273,29 +281,37 @@
       // The original .tif files are kept in the repository for QGIS.
       const SOURCES = {
   "T1200_190SE_D_196801_modified_22cd3a28_97da_4b43_9a88_708e829d66c5": {
-    file:"imagery/layer-1.png", bounds:[[22.2751520,113.9211140],[22.2833410,113.9331163]] },
+    file:"imagery/layer-1.png", bounds:[[22.2751686,113.9214780],[22.2833262,113.9330103]] },
   "T1200_207NE_B_196802_modified_03bddc70_106b_45e1_8e3e_c5ef396adb34": {
-    file:"imagery/layer-2.png", bounds:[[22.2676048,113.9213446],[22.2763735,113.9331448]] },
+    file:"imagery/layer-2.png", bounds:[[22.2679233,113.9219366],[22.2760550,113.9327829]] },
+  "T1200_190SE_A_196801": {
+    file:"imagery/layer-13-190SE_A.png", bounds:[[22.2822507,113.9106568],[22.2903987,113.9224730]] },
+  "T1200_190SE_B_196801": {
+    file:"imagery/layer-14-190SE_B.png", bounds:[[22.2823635,113.9211998],[22.2905117,113.9330649]] },
+  "T1200_191SW_A_196802": {
+    file:"imagery/layer-16-191SW_A.png", bounds:[[22.2823954,113.9318426],[22.2905407,113.9437122]] },
+  "T1200_191SW_C_196802": {
+    file:"imagery/layer-17-191SW_C.png", bounds:[[22.2751566,113.9318603],[22.2833019,113.9437232]] },
   "T1200_190SE_D_197812_modified_4ceb8c13_093f_4108_86c5_91a707ad402d": {
-    file:"imagery/layer-3.png", bounds:[[22.2751447,113.9213644],[22.2833757,113.9331355]] },
+    file:"imagery/layer-3.png", bounds:[[22.2751519,113.9214017],[22.2833684,113.9330982]] },
   "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad": {
-    file:"imagery/layer-4.png", bounds:[[22.2675056,113.9212956],[22.2765897,113.9331489]] },
+    file:"imagery/layer-4.png", bounds:[[22.2678474,113.9215346],[22.2762515,113.9329118]] },
   "HP1C_09SE13A_198704_modified_6b95ddb4_348f_49ba_8944_0f3be54c6dd5": {
-    file:"imagery/layer-5.png", bounds:[[22.2726634,113.9264098],[22.2794796,113.9345475]] },
+    file:"imagery/layer-5.png", bounds:[[22.2727123,113.9264193],[22.2794307,113.9345394]] },
   "HP1C_09SE13A_199805_modified_c9110147_e67c_439f_8902_0d509720c0b7": {
-    file:"imagery/layer-6.png", bounds:[[22.2727967,113.9264175],[22.2795697,113.9345727]] },
+    file:"imagery/layer-6.png", bounds:[[22.2728181,113.9264256],[22.2795484,113.9345659]] },
   "HP1C_09SE13A_200803_modified_e43825a2_0ba4_43d2_9692_35abd8dc42e8": {
-    file:"imagery/layer-7.png", bounds:[[22.2727492,113.9264539],[22.2795373,113.9345209]] },
+    file:"imagery/layer-7.png", bounds:[[22.2727877,113.9264727],[22.2794987,113.9345021]] },
   "HP1C_09SE13C_198709_modified_8e0f284f_90e1_44c1_bbc5_c9f937528cc8": {
-    file:"imagery/layer-8.png", bounds:[[22.2672100,113.9263848],[22.2740968,113.9345658]] },
+    file:"imagery/layer-8.png", bounds:[[22.2672377,113.9264284],[22.2740678,113.9345221]] },
   "HP1C_09SE13C_199910_modified_8bce7e8d_9809_4fbd_9e06_7fa580a74597": {
-    file:"imagery/layer-9.png", bounds:[[22.2672811,113.9264145],[22.2741165,113.9345838]] },
+    file:"imagery/layer-9.png", bounds:[[22.2673013,113.9264362],[22.2740964,113.9345620]] },
   "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922": {
-    file:"imagery/layer-10.png", bounds:[[22.2673099,113.9264700],[22.2741447,113.9345302]] },
+    file:"imagery/layer-10.png", bounds:[[22.2673372,113.9265036],[22.2741174,113.9344966]] },
   "SE9A_2026": {
-    file:"imagery/layer-11.png", bounds:[[22.2736087,113.8976931],[22.3007580,113.9341310]] },
+    file:"imagery/layer-11.png", bounds:[[22.2736482,113.8977295],[22.3007185,113.9341006]] },
   "SE9C_2026": {
-    file:"imagery/layer-12.png", bounds:[[22.2465170,113.8977469],[22.2736664,113.9341778]] }
+    file:"imagery/layer-12.png", bounds:[[22.2465566,113.8977833],[22.2736268,113.9341474]] }
 };
       const desired = new Map();
       const overlays = new Map();
@@ -419,7 +435,7 @@
       const showPeriodLabel = () => {
         const period = PERIODS[state.period];
         periodValue.textContent = period.label;
-        if (periodSheets) periodSheets.textContent = `2 sheets \u00b7 ${period.sheets}`;
+        if (periodSheets) periodSheets.textContent = `${period.layers.length} sheets \u00b7 ${period.sheets}`;
       };
 
       showPeriodLabel();
