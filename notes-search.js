@@ -97,17 +97,18 @@
         heading = `<span><b>田野筆記</b> · 分村索引</span><span>${Object.keys(N.villages).length} 村 · ${N.passages.length} 段</span>`;
         notes = Object.keys(N.villages).map((name) => {
           const v = N.villages[name];
-          return `<li class="note-li"><button class="note-hit" type="button" data-village="${esc(name)}">
+          return `<button class="note-hit" type="button" data-village="${esc(name)}">
             <div class="nh-meta"><span>${esc(name)}</span><span>${v.passages} 段</span></div>
-            <div class="nh-text">${esc(v.header.split("\n")[0] || "")}</div></button></li>`;
+            <div class="nh-text">${esc(v.header.split("\n")[0] || "")}</div></button>`;
         });
       } else if (q) {
-        const hits = matches(q).slice(0, 40);
+        const total = matches(q);
+        const hits = total.slice(0, 40);
         if (hits.length) {
-          heading = `<span><b>田野筆記</b> · OCR 原文</span><span>${hits.length} 段</span>`;
-          notes = hits.map((p) => `<li class="note-li"><button class="note-hit" type="button" data-i="${p.i}">
+          heading = `<span><b>田野筆記</b> · 校對稿原文</span><span>${total.length} 段${total.length > hits.length ? ` · 顯示前 ${hits.length}` : ""}</span>`;
+          notes = hits.map((p) => `<button class="note-hit" type="button" data-i="${p.i}">
             <div class="nh-meta"><span>${esc(p.v)} · ${esc(p.file)}</span><span>${p.page ? `第 ${esc(p.page)} 頁` : esc(p.mark)}</span></div>
-            <div class="nh-text">${highlight(snippet(p.text, q), q)}</div></button></li>`);
+            <div class="nh-text">${highlight(snippet(p.text, q), q)}</div></button>`);
         } else if (src === "notes") {
           heading = `<span><b>田野筆記</b></span><span>0 段</span>`;
         }
@@ -179,14 +180,14 @@
     const body = $("np-body");
 
     title.textContent = `${village} · 田野筆記`;
-    sub.textContent = `${v.file.replace("｜已斷詞.txt", "")} · ${list.length} 段${q ? `符合「${queryEl.value.trim()}」` : "（首 8 段）"}`;
+    sub.textContent = `${v.file} · ${list.length} 段${q ? `符合「${queryEl.value.trim()}」` : "（首 8 段）"}`;
     tools.innerHTML = `
       <button type="button" data-nav="prev" ${idx <= 0 ? "disabled" : ""}>← 上一段</button>
       <span>${idx + 1} / ${list.length}</span>
       <button type="button" data-nav="next" ${idx >= list.length - 1 ? "disabled" : ""}>下一段 →</button>
       <button type="button" data-nav="village">村落點 →</button>`;
     body.innerHTML = list.map((p, i) => passageHtml(p, q, i)).join("") +
-      `<p class="np-foot">底本：${esc(v.file)}。OCR 斷詞已還原字距，原有簡繁、標點與校對符號保留；「整理註」為編者所加。引用前請核對原稿頁碼。</p>`;
+      `<p class="np-foot">底本：${esc(v.file)}${v.recorders?.length ? `　記錄者：${esc(v.recorders.join("、"))}` : ""}（田野筆記校對稿）。簡繁、標點與校對符號依底本保留：「[?]」表字義存疑，「[□]」表無法辨認；引用前請核對原稿頁碼。</p>`;
 
     tools.querySelectorAll("[data-nav]").forEach((b) => {
       b.addEventListener("click", () => {

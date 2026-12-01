@@ -5,9 +5,14 @@ Build the T03 village layer assets for the archive site.
 
 Inputs
   1. T03_QGIS_Village_Point_Layer.csv        (QGIS point layer, one row per village)
-  2. ANTH3323-M2/*.html                      (per-village co-occurrence pages, each
-                                              carrying its corpus in a <script id="data">)
-  3. T03田野筆記_分村斷詞/*｜已斷詞.txt       (OCR field-note text, segmented)
+  2. graphs-generated.json                   (word networks rebuilt from the proof-read
+                                              text by build_word_networks.py)
+  3. ANTH3323-M2/*.html                      (older co-occurrence pages; only used for
+                                              villages without a proof-read transcript)
+  4. 校對TXT/T03Dxx.txt                      (proof-read OCR transcripts, one file
+                                              per source PDF, split by ===== 第N頁 =====)
+  5. T03田野筆記_分村斷詞/*｜已斷詞.txt       (older per-village extracts; used only as
+                                              the page -> village index, not as text)
 
 Outputs
   1. T03_villages.csv   the point layer without the per-village web page URL,
@@ -15,7 +20,7 @@ Outputs
   2. village-data.js    window.T03DATA = { villages:[…], graphs:{…}, photos:[…] }
   3. notes-data.js      window.T03NOTES = { villages:{…}, passages:[…] }
 
-Run:  python3 build_village_layer.py
+Run:  python3 build_word_networks.py && python3 build_village_layer.py
 """
 import csv
 import io
@@ -31,6 +36,23 @@ HTML_DIR = os.environ.get(
     "T03_HTML_DIR", "/Users/ruthp/Documents/ANTH3323-M2")
 NOTES_DIR = os.environ.get(
     "T03_NOTES_DIR", "/Users/ruthp/Downloads/T03田野筆記_分村斷詞")
+# Proof-read, page-by-page transcripts (one file per source PDF).
+NOTES_SRC = os.environ.get("T03_NOTES_SRC", "/Users/ruthp/Downloads/校對TXT")
+# Word networks rebuilt from the proof-read text (see build_word_networks.py).
+GENERATED_GRAPHS = os.path.join(HERE, "graphs-generated.json")
+
+# Which village a source PDF is mainly about. Used as the primary attribution
+# for every page of that document; pages that the older village extracts also
+# cited for a neighbouring village are duplicated there (see build_page_index).
+DOC_VILLAGE = {
+    "T03D02": "上嶺皮",
+    "T03D03": "下嶺皮",
+    "T03D04": "黃家圍",
+    "T03D06": "石榴埔",
+    "T03D08": "莫家村",
+    "T03D09": "石門甲",
+    "T03D10": "龍井頭",
+}
 
 DROP_COLUMNS = ["vosviewer_url"]
 ADD_COLUMNS = ["history_note", "graph_dataset"]
@@ -232,7 +254,18 @@ def filter_graph(g):
 
 
 def read_graphs(html_dir):
+    """Co-occurrence graphs: freshly built ones first, older HTML pages as fill.
+
+    build_word_networks.py segments the proof-read transcripts and writes
+    graphs-generated.json; villages without a transcript of their own (䃟頭)
+    keep the graph that shipped with the older corpus.
+    """
     graphs = {}
+    if os.path.exists(GENERATED_GRAPHS):
+        with io.open(GENERATED_GRAPHS, encoding="utf-8") as fh:
+            for name, g in json.load(fh).items():
+                graphs[name] = g
+        print("· graphs from", os.path.basename(GENERATED_GRAPHS), len(graphs))
     if not os.path.isdir(html_dir):
         print("! graph directory missing:", html_dir, file=sys.stderr)
         return graphs
@@ -245,6 +278,8 @@ def read_graphs(html_dir):
         if not m:
             continue
         for entry in json.loads(m.group(1)):
+            if entry["name"] in graphs:
+                continue
             g = {
                 "name": entry["name"],
                 "small": bool(entry.get("small")),
@@ -269,13 +304,18 @@ SPACE_BEFORE_DIGIT = re.compile(r"(?<=[" + CJK + r"])\s+(?=[0-9])")
 SPACE_BEFORE_PUNCT = re.compile(r"\s+(?=[，。、；：？！）」』】,.;:?!)\]])")
 SPACE_AFTER_OPEN = re.compile(r"(?<=[（「『【(\[])\s+")
 MULTISPACE = re.compile(r"[ \t\u00a0]{2,}")
+# Runs of full-width blanks in the transcripts are layout gaps ("黃家圍　　江佩儷").
+# Park them on a sentinel while the token spaces are cleaned up, then restore
+# them as a single ideographic space so the column layout still reads.
+GAP = "\x00"
 
 
 def clean_note_text(raw):
     """Undo the space-separated tokenisation for display and search."""
     out = []
     for line in raw.split("\n"):
-        line = line.replace("\u3000", " ").strip()
+        line = line.replace("\u3000", " ")
+        line = MULTISPACE.sub(GAP, line).strip()
         if not line:
             out.append("")
             continue
@@ -285,7 +325,7 @@ def clean_note_text(raw):
         line = SPACE_BEFORE_PUNCT.sub("", line)
         line = SPACE_AFTER_OPEN.sub("", line)
         line = MULTISPACE.sub(" ", line)
-        out.append(line.strip())
+        out.append(line.replace(GAP, "\u3000").strip())
     text = "\n".join(out)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
@@ -365,10 +405,199 @@ def read_notes(notes_dir):
     return villages, passages
 
 
+def build_page_index(index_dir):
+    """(doc, page) -> ordered list of villages that cite that page.
+
+    The older per-village extracts were cut from the same PDFs, so their page
+    headers tell us which village each page belongs to — including the handful
+    of pages a neighbouring village also quotes. Ordering keeps the document's
+    main village first (that is how the extracts were assembled).
+    """
+    index = {}
+    if not os.path.isdir(index_dir):
+        return index
+    for name in sorted(os.listdir(index_dir)):
+        if not name.endswith(".txt"):
+            continue
+        village = name.split("｜")[0].strip()
+        raw = io.open(os.path.join(index_dir, name), encoding="utf-8").read()
+        for head in re.findall(r"=====\s*(.+?)\s*=====", raw):
+            parts = [p.strip() for p in re.split(r"[｜|]", head)]
+            doc = parts[0].replace(".pdf", "")
+            if not re.match(r"^T03", doc):
+                continue
+            pm = re.search(r"第\s*(\d+)\s*頁", head)
+            if not pm:
+                continue
+            key = (doc, pm.group(1))
+            bucket = index.setdefault(key, [])
+            if village not in bucket:
+                bucket.append(village)
+    return index
+
+
+IMAGE_ONLY = re.compile(r"【[^】]*】")
+
+# OCR variants of the village names, used to decide whether a page written for
+# one village actually carries something about its neighbour.
+ALIASES = {
+    "牛凹": ["牛坳"],
+    "馬灣涌": ["馬灣湧"],
+    "䃟頭": ["散頭", "石散頭"],
+    "藍輋村": ["南輋", "南(藍)輋"],
+    "黃家圍": ["黄家圍"],
+    "莫家村": ["莫家"],
+}
+
+# Display order of the notebook villages (follows the point layer, then extras).
+NOTE_ORDER = ["上嶺皮", "下嶺皮", "黃家圍", "石榴埔", "莫家村", "石門甲",
+              "龍井頭", "牛凹", "䃟頭", "馬灣涌", "磡頭"]
+
+
+def mentions(text, village):
+    """True when a paragraph actually talks about this village."""
+    stems = [village.rstrip("村")] + [v.rstrip("村") for v in ALIASES.get(village, [])]
+    return any(s and s in text for s in stems)
+
+
+def is_image_only(text):
+    """A page that only carries a map/figure caption has nothing to search."""
+    first = text.split("\n", 1)[0].strip()
+    if len(text) > 320:
+        return False
+    return first.startswith("【地圖】") or first.startswith("【圖像】")
+
+
+def split_passages(body):
+    """Paragraphs, with over-long OCR blocks cut at sentence ends."""
+    paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+    flat = []
+    for p in paras:
+        if len(p) > 520:
+            for chunk in re.split(r"(?<=[。！？；])", p):
+                if chunk.strip():
+                    flat.append(chunk.strip())
+        else:
+            flat.append(p)
+
+    # A bare heading ("宗教方面：") belongs with the text that follows it.
+    merged = []
+    for p in flat:
+        if merged and re.match(r"^[^。！？]{1,14}[：:]$", merged[-1]):
+            merged[-1] = merged[-1] + p
+        else:
+            merged.append(p)
+    return merged
+
+
+RECORDER_RE = re.compile(r"記錄[者員][:：]\s*([^；;）)]+)")
+NAME_RE = re.compile(r"[\u3400-\u9fff]{2,4}")
+
+
+def tidy_mark(mark):
+    """'頁碼標記：K1①；日期：92.1.6' -> 'K1①；日期：92.1.6', capped for the panel."""
+    m = re.sub(r"^(頁碼標記|頁碼)[:：]\s*", "", mark or "").strip()
+    m = re.sub(r"\s+", " ", m)
+    return m if len(m) <= 34 else m[:33] + "…"
+
+
+def recorder_name(chunk):
+    """'92.3.27 黃世忻' -> '黃世忻'; drops dates and OCR doubt marks."""
+    for token in reversed(NAME_RE.findall(chunk.replace("[?]", ""))):
+        if not re.search(r"[年月日訪記錄]", token):
+            return token
+    return ""
+
+
+def read_proof_notes(src_dir, page_index):
+    """Read the proof-read transcripts into the T03NOTES payload."""
+    villages = {}
+    passages = []
+    if not os.path.isdir(src_dir):
+        print("! proof-read notes directory missing:", src_dir, file=sys.stderr)
+        return villages, passages
+
+    for name in sorted(os.listdir(src_dir)):
+        if not name.endswith(".txt"):
+            continue
+        doc = name[:-4]
+        raw = io.open(os.path.join(src_dir, name), encoding="utf-8").read()
+        chunks = re.split(r"(?m)^=====\s*(.+?)\s*=====\s*$", raw)
+        primary = DOC_VILLAGE.get(doc, "")
+        doc_recorders = []
+        for m in RECORDER_RE.finditer(raw):
+            who = recorder_name(m.group(1))
+            if who and who not in doc_recorders:
+                doc_recorders.append(who)
+
+        for i in range(1, len(chunks), 2):
+            head, body = chunks[i], chunks[i + 1]
+            if not re.match(r"^T03", head):        # decorative rule in the preamble
+                continue
+            pm = re.search(r"第\s*(\d+)\s*頁", head)
+            page = pm.group(1) if pm else ""
+            mm = re.search(r"[（(]([^（）()]*)[）)]", head)
+            mark = mm.group(1).strip() if mm else ""
+            text = clean_note_text(body)
+            if not text:
+                continue
+            if is_image_only(text):
+                continue
+            order = ([primary] if primary else []) + [
+                v for v in page_index.get((doc, page), []) if v != primary]
+            if not order:
+                print("! page without village:", doc, page, file=sys.stderr)
+                continue
+            paras = split_passages(text)
+            for village in order:
+                if village == primary:
+                    keep = paras
+                else:
+                    # Neighbouring village: only the paragraphs that actually
+                    # name it, so a shared page does not bloat its notebook.
+                    keep = [p for p in paras if mentions(p, village)]
+                if not keep:
+                    continue
+                v = villages.setdefault(village, {
+                    "village": village, "file": "", "docs": {}, "header": "",
+                    "sections": 0, "passages": 0, "recorders": [],
+                })
+                v["docs"].setdefault(doc, set()).add(page)
+                v["sections"] += 1
+                for who in doc_recorders:
+                    if who not in v["recorders"]:
+                        v["recorders"].append(who)
+                for p in keep:
+                    passages.append({
+                        "file": doc + ".pdf", "page": page, "mark": tidy_mark(mark),
+                        "text": p, "v": village, "i": len(passages),
+                    })
+                    v["passages"] += 1
+
+    for village, v in villages.items():
+        bits = []
+        for doc in sorted(v["docs"]):
+            nums = sorted(v["docs"][doc], key=lambda s: int(s) if s.isdigit() else 0)
+            span = nums[0] if len(nums) == 1 else "%s–%s" % (nums[0], nums[-1])
+            bits.append("%s.pdf 第 %s 頁" % (doc, span))
+        v["file"] = "、".join(sorted(d + ".pdf" for d in v["docs"]))
+        # Kept short: the sidebar index row has room for about two lines.
+        v["header"] = "；".join(bits)
+        v.pop("docs", None)
+
+    ordered = {k: villages[k] for k in sorted(
+        villages, key=lambda n: (NOTE_ORDER.index(n) if n in NOTE_ORDER else 99, n))}
+    return ordered, passages
+
+
 def main():
     rows, fields = read_csv(CSV_IN)
     graphs = read_graphs(HTML_DIR)
-    note_villages, note_passages = read_notes(NOTES_DIR)
+    page_index = build_page_index(NOTES_DIR)
+    note_villages, note_passages = read_proof_notes(NOTES_SRC, page_index)
+    if not note_passages:
+        print("! falling back to the older per-village extracts", file=sys.stderr)
+        note_villages, note_passages = read_notes(NOTES_DIR)
 
     # ---- 1. cleaned CSV -------------------------------------------------
     out_fields = [f for f in fields if f not in DROP_COLUMNS] + ADD_COLUMNS
@@ -417,7 +646,7 @@ def main():
 
     payload = {
         "generated": "2026-11-30",
-        "source": "T03_QGIS_Village_Point_Layer.csv + ANTH3323-M2 co-occurrence pages",
+        "source": "T03_QGIS_Village_Point_Layer.csv + 校對稿斷詞共現（build_word_networks.py）",
         "villages": villages,
         "graphs": {k: graphs[k] for k in sorted(graphs)},
         "orphanGraphs": [k for k in sorted(graphs) if k not in
@@ -433,7 +662,7 @@ def main():
 
     notes = {
         "generated": "2026-11-30",
-        "source": "T03田野筆記_分村斷詞",
+        "source": "校對TXT（T03D02–T03D10 田野筆記校對稿）",
         "villages": note_villages,
         "passages": note_passages,
     }
