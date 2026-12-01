@@ -122,12 +122,23 @@
         { id: "T1200_191SW_C_196802", label: "191sw_c_1968" },
         { id: "T1200_190SE_D_197812_modified_4ceb8c13_093f_4108_86c5_91a707ad402d", label: "190se_d_1978/12" },
         { id: "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad", label: "207ne_b_1978/07" },
+        { id: "T1200_190SE_B_197812", label: "190se_b_1978" },
+        { id: "T1200_191SW_A_197809", label: "191sw_a_1978" },
+        { id: "T1200_191SW_C_197811", label: "191sw_c_1978" },
         { id: "HP1C_09SE13A_198704_modified_6b95ddb4_348f_49ba_8944_0f3be54c6dd5", label: "09se13a_1987/04" },
         { id: "HP1C_09SE13A_199805_modified_c9110147_e67c_439f_8902_0d509720c0b7", label: "09se13a_1998/05" },
         { id: "HP1C_09SE13A_200803_modified_e43825a2_0ba4_43d2_9692_35abd8dc42e8", label: "09se13a_2008/03" },
         { id: "HP1C_09SE13C_198709_modified_8e0f284f_90e1_44c1_bbc5_c9f937528cc8", label: "09se13c_1987/09" },
         { id: "HP1C_09SE13C_199910_modified_8bce7e8d_9809_4fbd_9e06_7fa580a74597", label: "09se13c_1999/10" },
         { id: "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922", label: "09se13c_2008/01" },
+        { id: "HP1C_09SE07B_199905", label: "09se07b_1998" },
+        { id: "HP1C_09SE13B_199805", label: "09se13b_1998" },
+        { id: "HP1C_09SE08D_199806", label: "09se08d_1998" },
+        { id: "HP1C_09SE08B_199806", label: "09se08b_1998" },
+        { id: "HP1C_09SE07B_200802", label: "09se07b_2008" },
+        { id: "HP1C_09SE13B_200809", label: "09se13b_2008" },
+        { id: "HP1C_09SE08D_200809", label: "09se08d_2008" },
+        { id: "HP1C_09SE08B_200809", label: "09se08b_2008" },
         { id: "SE9A_2026", label: "9-SE-A_2026" },
         { id: "SE9C_2026", label: "9-SE-C_2026" }
       ];
@@ -152,25 +163,36 @@
           label: "1978",
           layers: [
             "T1200_190SE_D_197812_modified_4ceb8c13_093f_4108_86c5_91a707ad402d",
-            "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad"
+            "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad",
+            "T1200_190SE_B_197812",
+            "T1200_191SW_A_197809",
+            "T1200_191SW_C_197811"
           ],
-          sheets: "T1200-190SE_D-197812 / T1200-207NE_B-197807"
+          sheets: "190SE_B / 190SE_D / 191SW_A / 191SW_C / 207NE_B"
         },
         {
           label: "1998\u20131999",
           layers: [
             "HP1C_09SE13A_199805_modified_c9110147_e67c_439f_8902_0d509720c0b7",
-            "HP1C_09SE13C_199910_modified_8bce7e8d_9809_4fbd_9e06_7fa580a74597"
+            "HP1C_09SE13C_199910_modified_8bce7e8d_9809_4fbd_9e06_7fa580a74597",
+            "HP1C_09SE07B_199905",
+            "HP1C_09SE13B_199805",
+            "HP1C_09SE08D_199806",
+            "HP1C_09SE08B_199806"
           ],
-          sheets: "HP1C-09SE13A-199805 / HP1C-09SE13C-199910"
+          sheets: "09SE07B / 09SE08B / 09SE08D / 09SE13A / 09SE13B / 09SE13C"
         },
         {
           label: "2008",
           layers: [
             "HP1C_09SE13A_200803_modified_e43825a2_0ba4_43d2_9692_35abd8dc42e8",
-            "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922"
+            "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922",
+            "HP1C_09SE07B_200802",
+            "HP1C_09SE13B_200809",
+            "HP1C_09SE08D_200809",
+            "HP1C_09SE08B_200809"
           ],
-          sheets: "HP1C-09SE13A-200803 / HP1C-09SE13C-200801"
+          sheets: "09SE07B / 09SE08B / 09SE08D / 09SE13A / 09SE13B / 09SE13C"
         },
         {
           label: "2026",
@@ -296,6 +318,12 @@
     file:"imagery/layer-3.png", bounds:[[22.2751519,113.9214017],[22.2833684,113.9330982]] },
   "T1200_207NE_B_197807_modified_32265cf2_66bb_40a3_b678_0b08c510cfad": {
     file:"imagery/layer-4.png", bounds:[[22.2678474,113.9215346],[22.2762515,113.9329118]] },
+  "T1200_190SE_B_197812": {
+    file:"imagery/layer-18-190SE_B-1978.png", bounds:[[22.2823109,113.9213676],[22.2905652,113.9329430]] },
+  "T1200_191SW_A_197809": {
+    file:"imagery/layer-19-191SW_A-1978.png", bounds:[[22.2823860,113.9319101],[22.2905327,113.9436249]] },
+  "T1200_191SW_C_197811": {
+    file:"imagery/layer-20-191SW_C-1978.png", bounds:[[22.2751046,113.9320941],[22.2833500,113.9436938]] },
   "HP1C_09SE13A_198704_modified_6b95ddb4_348f_49ba_8944_0f3be54c6dd5": {
     file:"imagery/layer-5.png", bounds:[[22.2727123,113.9264193],[22.2794307,113.9345394]] },
   "HP1C_09SE13A_199805_modified_c9110147_e67c_439f_8902_0d509720c0b7": {
@@ -308,6 +336,22 @@
     file:"imagery/layer-9.png", bounds:[[22.2673013,113.9264362],[22.2740964,113.9345620]] },
   "HP1C_09SE13C_200801_modified_367a29c2_5cde_49c2_9229_2146827a1922": {
     file:"imagery/layer-10.png", bounds:[[22.2673372,113.9265036],[22.2741174,113.9344966]] },
+  "HP1C_09SE07B_199905": {
+    file:"imagery/layer-21-09SE07B-1998.png", bounds:[[22.2835795,113.9191706],[22.2903646,113.9272123]] },
+  "HP1C_09SE13B_199805": {
+    file:"imagery/layer-22-09SE13B-1998.png", bounds:[[22.2728016,113.9336947],[22.2795865,113.9418339]] },
+  "HP1C_09SE08D_199806": {
+    file:"imagery/layer-23-09SE08D-1998.png", bounds:[[22.2782196,113.9336857],[22.2850047,113.9418254]] },
+  "HP1C_09SE08B_199806": {
+    file:"imagery/layer-24-09SE08B-1998.png", bounds:[[22.2836376,113.9336762],[22.2904223,113.9418154]] },
+  "HP1C_09SE07B_200802": {
+    file:"imagery/layer-25-09SE07B-2008.png", bounds:[[22.2835795,113.9191706],[22.2903610,113.9272086]] },
+  "HP1C_09SE13B_200809": {
+    file:"imagery/layer-26-09SE13B-2008.png", bounds:[[22.2727652,113.9337442],[22.2795462,113.9417826]] },
+  "HP1C_09SE08D_200809": {
+    file:"imagery/layer-27-09SE08D-2008.png", bounds:[[22.2781837,113.9337350],[22.2849643,113.9417734]] },
+  "HP1C_09SE08B_200809": {
+    file:"imagery/layer-28-09SE08B-2008.png", bounds:[[22.2836020,113.9337256],[22.2903827,113.9417644]] },
   "SE9A_2026": {
     file:"imagery/layer-11.png", bounds:[[22.2736482,113.8977295],[22.3007185,113.9341006]] },
   "SE9C_2026": {
