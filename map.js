@@ -139,8 +139,10 @@
         { id: "HP1C_09SE13B_200809", label: "09se13b_2008" },
         { id: "HP1C_09SE08D_200809", label: "09se08d_2008" },
         { id: "HP1C_09SE08B_200809", label: "09se08b_2008" },
-        { id: "SE9A_2026", label: "9-SE-A_2026" },
-        { id: "SE9C_2026", label: "9-SE-C_2026" }
+        { id: "9SE_A_2026", label: "9-SE-A_2026" },
+        { id: "9SE_B_2026", label: "9-SE-B_2026" },
+        { id: "9SE_C_2026", label: "9-SE-C_2026" },
+        { id: "9SE_D_2026", label: "9-SE-D_2026" }
       ];
 
       // Timeline: five discrete positions. Each position is a group of sheets
@@ -197,10 +199,12 @@
         {
           label: "2026",
           layers: [
-            "SE9A_2026",
-            "SE9C_2026"
+            "9SE_A_2026",
+            "9SE_B_2026",
+            "9SE_C_2026",
+            "9SE_D_2026"
           ],
-          sheets: "9-SE-A / 9-SE-C (2026 Official Digital Topographic Map)"
+          sheets: "iB5000 9-SE-A / B / C / D (2026 Digital Topographic Map)"
         }
       ];
 
@@ -352,10 +356,14 @@
     file:"imagery/layer-27-09SE08D-2008.png", bounds:[[22.2781837,113.9337350],[22.2849643,113.9417734]] },
   "HP1C_09SE08B_200809": {
     file:"imagery/layer-28-09SE08B-2008.png", bounds:[[22.2836020,113.9337256],[22.2903827,113.9417644]] },
-  "SE9A_2026": {
-    file:"imagery/layer-11.png", bounds:[[22.2736482,113.8977295],[22.3007185,113.9341006]] },
-  "SE9C_2026": {
-    file:"imagery/layer-12.png", bounds:[[22.2465566,113.8977833],[22.2736268,113.9341474]] }
+  "9SE_A_2026": {
+    file:"imagery/layer-29-9SE-A-2026.png", bounds:[[22.2736099,113.8977448],[22.3007600,113.9340832]] },
+  "9SE_B_2026": {
+    file:"imagery/layer-30-9SE-B-2026.png", bounds:[[22.2736683,113.9341300],[22.3008103,113.9704755]] },
+  "9SE_C_2026": {
+    file:"imagery/layer-31-9SE-C-2026.png", bounds:[[22.2465182,113.8977985],[22.2736683,113.9341300]] },
+  "9SE_D_2026": {
+    file:"imagery/layer-32-9SE-D-2026.png", bounds:[[22.2465766,113.9341767],[22.2737186,113.9705152]] }
 };
       const desired = new Map();
       const overlays = new Map();
